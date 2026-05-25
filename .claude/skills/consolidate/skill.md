@@ -1,38 +1,31 @@
 ---
 name: consolidate
-description: "Monthly knowledge synthesis — themes, Galaxy updates, MOC changes"
-version: 1.0
+description: Monthly knowledge synthesis — themes, Galaxy updates, MOC changes, monthly report
+version: 2.0
+model_class: opus
 ---
 
-# /consolidate
+# /consolidate — Monthly Knowledge Synthesis
 
-> Monthly synthesis. Finds themes, suggests Galaxy actions, generates knowledge report.
+## Context Loading
+Read `.claude/cache/L1-static.md` for tag taxonomy, theme vocabulary, and frontmatter standards.
 
----
+## Trigger
+`/consolidate` at month-end.
 
-## 1. Load Context
+## Steps
 
-Read `.claude/cache/L1-static.md` for tag taxonomy and frontmatter standards.
+### 1. Gather Monthly Data
+Read from last 30 days: Galaxy notes, daily note Key Learnings, ADRs, weekly reviews, Goal progress.
+- Goal study notes from `02 - AREAS/{GoalArea}/Study Notes/` (last 30 days) — scan for unextracted insights
 
----
-
-## 2. Gather Monthly Data
-
-Read from last 30 days: Galaxy notes, daily note learnings, weekly reviews, SIDDHI progress.
-
----
-
-## 3. Identify Themes
-
+### 2. Identify Themes
 - Cluster Galaxy notes by topic/domain
 - Find recurring themes across daily learnings
 - Identify emerging frameworks/mental models
 - Flag topics with growing density
 
----
-
-## 4. Suggest Knowledge Actions
-
+### 3. Suggest Knowledge Actions
 Per theme:
 - **New Galaxy notes:** Ideas mentioned repeatedly but not yet atomic
 - **MOC updates:** Topics with 5+ Galaxy notes needing a Map of Content
@@ -40,9 +33,7 @@ Per theme:
 - **Confidence changes:** Understanding evolved — update rating
 - **Stale notes:** Galaxy notes not updated/linked in 60+ days
 
----
-
-## 5. Generate Report
+### 4. Generate Report
 
 ```markdown
 ## Knowledge Report — YYYY-MM
@@ -60,25 +51,17 @@ Galaxy created: N · updated: N · connections added: N · MOCs updated: N
 - [ ] Merge: "{note1}" + "{note2}"
 - [ ] Review confidence: "{note}"
 
-### SIDDHI Alignment
-Hours: N/target · Status: on track/behind/ahead
+### Goal Alignment
+Hours: N/target · Phase: on track/behind/ahead · Topics: {list}
 ```
 
----
+### 5. Present and Act
+Present report. On user approval:
+- For mature Work knowledge (Patterns/Runbooks/ADRs ripe for Galaxy) → `Agent(subagent_type="Knowledge Promoter", mode="scan")` · receive drafts · present for per-draft approval · write approved drafts to `05 - GALAXY (The Atlas)/` + update source notes with `Promoted to` link + log to `workflow-state.md`.
+- For Goal study notes with rich insights → `Agent(subagent_type="Galaxy Extractor", source=<note>)` per candidate · receive drafts · approve + write similarly.
+- Execute writes only on user approval.
 
-## 6. Present and Act
-
-Present report. Suggest `/promote` for mature knowledge, `/extract` for rich notes not yet in Galaxy. Execute on approval only.
-
----
-
-## 7. Update State
-
+### 6. Update State
 Update `.claude/states/workflow-state.md`: `last_knowledge_consolidation` → today
 
----
-
-## Rules
-
-- Under 800 words
-- Only last-30-day content for "new" items; older Galaxy notes valid for merges/updates
+Under 800 words. Only last-30-day content for "new" items; older Galaxy notes valid for merges/updates.
