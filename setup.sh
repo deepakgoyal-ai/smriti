@@ -144,12 +144,87 @@ else
   apply_sed "$SYNC_RULES_PATH"
 fi
 
-# --- Step 5: Create daily note directory for today ---
+# --- Step 5: Add your own Areas (Optional, loop) ---
+echo ""
+echo "================================================"
+echo "  Add Your Own Areas (Optional)"
+echo "================================================"
+echo ""
+echo "Each Area gets:"
+echo "  - 02 - AREAS/{Area}/{Area} Playbook.md (canonical sections)"
+echo "  - 02 - AREAS/{Area}/CLAUDE.md (Claude context)"
+echo "  - 01 - PROJECTS/{Area}/ (matching Projects folder)"
+echo ""
+echo "Skip if you want to think about Areas later — duplicate"
+echo "02 - AREAS/Example-Area/ manually whenever you're ready."
+echo ""
+
+CREATED_AREAS=()
+
+while true; do
+  echo ""
+  read -p "Add an area now? (y/n): " ADD_AREA
+  if [[ "$ADD_AREA" != "y" && "$ADD_AREA" != "Y" ]]; then
+    break
+  fi
+
+  read -p "  Area name (e.g., Work, Learning, Health): " AREA_NAME
+  AREA_NAME="${AREA_NAME## }"
+  AREA_NAME="${AREA_NAME%% }"
+
+  if [[ -z "$AREA_NAME" ]]; then
+    echo "  ! Empty name — skipping"
+    continue
+  fi
+
+  AREA_LOWER=$(echo "$AREA_NAME" | tr '[:upper:]' '[:lower:]')
+  AREA_TAG=$(echo "$AREA_LOWER" | tr ' ' '-')
+
+  if [[ "$AREA_LOWER" == "sadhana" || "$AREA_LOWER" == "example-area" ]]; then
+    echo "  ! '$AREA_NAME' is reserved — skipping"
+    continue
+  fi
+
+  AREA_PATH="02 - AREAS/$AREA_NAME"
+  PROJECTS_PATH="01 - PROJECTS/$AREA_NAME"
+
+  if [[ -d "$AREA_PATH" ]]; then
+    echo "  ! '$AREA_PATH' already exists — skipping"
+    continue
+  fi
+
+  cp -r "02 - AREAS/Example-Area" "$AREA_PATH"
+  mv "$AREA_PATH/Example-Area Playbook.md" "$AREA_PATH/$AREA_NAME Playbook.md"
+
+  for f in "$AREA_PATH/CLAUDE.md" "$AREA_PATH/$AREA_NAME Playbook.md"; do
+    if [[ "$OS" == "macOS" ]]; then
+      sed -i '' \
+        -e "s|Example-Area|$AREA_NAME|g" \
+        -e "s|\\[example,|[$AREA_TAG,|g" \
+        "$f"
+    else
+      sed -i \
+        -e "s|Example-Area|$AREA_NAME|g" \
+        -e "s|\\[example,|[$AREA_TAG,|g" \
+        "$f"
+    fi
+  done
+
+  mkdir -p "$PROJECTS_PATH"
+  touch "$PROJECTS_PATH/.gitkeep"
+
+  CREATED_AREAS+=("$AREA_NAME")
+  echo "  ✓ Created '$AREA_PATH/' (Playbook + CLAUDE.md, 'Example-Area' → '$AREA_NAME')"
+  echo "  ✓ Created '$PROJECTS_PATH/'"
+  echo "  → Don't forget: add '#$AREA_TAG' to .claude/cache/L1-static.md Section 1 (Tag Taxonomy)"
+done
+
+# --- Step 6: Create daily note directory for today ---
 YEAR=$(date +%Y)
 MONTH=$(date +%b)
 mkdir -p "00 - INBOX/Daily Notes/$YEAR/$MONTH"
 
-# --- Step 6: Configure Obsidian MCP server ---
+# --- Step 7: Configure Obsidian MCP server ---
 echo ""
 echo "Configuring Obsidian MCP server for Claude Code..."
 
@@ -184,14 +259,21 @@ else
   echo "  - Or configure manually — see Manual Setup in README."
 fi
 
-# --- Step 7: Summary ---
+# --- Step 8: Summary ---
 echo ""
 echo "  - CLAUDE.md configured"
 echo "  - L1 cache configured"
 echo "  - Todoist Sync Rules configured"
 echo "  - SADHANA operating system ready (customize in 02 - AREAS/SADHANA/)"
-echo "  - Example-Area scaffold ready (rename + customize in 02 - AREAS/Example-Area/)"
+echo "  - Example-Area scaffold left in place as a reference (safe to delete once you don't need it)"
 echo "  - Daily note directory ready"
+
+if [[ ${#CREATED_AREAS[@]} -gt 0 ]]; then
+  echo "  - Areas created: ${CREATED_AREAS[*]}"
+  echo "    (remember to add their tags to L1 cache Section 1)"
+else
+  echo "  - No custom Areas added (you can run setup.sh again later)"
+fi
 
 if [[ "$SPRINT_BOARD_PROJECT_ID" != "NOT_CONFIGURED" ]]; then
   echo "  - Sprint Board IDs substituted into cache + sync rules"
@@ -211,7 +293,7 @@ echo "  3. Type '/start-my-day' to begin"
 echo ""
 echo "Optional:"
 echo "  - Edit .claude/cache/L1-static.md to customize tags and schedule"
-echo "  - Rename 02 - AREAS/Example-Area/ to your first real domain"
+echo "  - Re-run setup.sh anytime to add more Areas or enable Todoist later"
 echo "  - Install Obsidian plugins: Dataview, Templater, Calendar"
 echo "  - Set up Todoist MCP for task syncing"
 echo ""
