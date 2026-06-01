@@ -34,7 +34,7 @@ For each item, classify:
 **No Todoist writes here.** Only vault edits + queue.
 
 ## Phase 3: Evening harvest (weekdays)
-1. **Harvest decisions** — Today's session log. For decisions without ADR, ask `"Create ADR? (yes/skip)"` → on yes: `Agent(subagent_type="ADR Author", context=<decision text>)` → present draft → write on approval.
+1. **Harvest decisions** — Today's session log. Surface decisions captured today; on user approval, append to a decisions log note or area-specific ADR location.
 2. **Extract candidates** — Scan `## 📝 Notes` for learnings. For each: `Agent(subagent_type="Galaxy Extractor", source=<daily note>)` → present for approval → write on approval.
 3. **Reschedule overdue** — `todoist_task_get` filter `overdue & #Sprint Board`. Suggest dates, confirm.
 4. **Daily intention check** — Ask 1–10 rating, write into Daily Intention callout.

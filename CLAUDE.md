@@ -30,8 +30,11 @@ Auto-loaded every session. Keep lean — every byte costs tokens.
 
 | Area | Location |
 |------|----------|
-| SIDDHI | `02 - AREAS/SIDDHI/` — Long-term goal pursuit |
+| Example-Area | `02 - AREAS/Example-Area/` — worked example of the canonical Area structure |
+| SADHANA | `02 - AREAS/SADHANA/` — operating principles + Standards |
 | SMRITI | AI-powered Second Brain (this vault) |
+
+> Add your own Areas under `02 - AREAS/` — each gets a Playbook + `CLAUDE.md` following [[Example-Area Playbook]].
 
 ---
 
@@ -43,18 +46,26 @@ Auto-loaded every session. Keep lean — every byte costs tokens.
 
 ## SMRITI Core
 
-**Skills:** `.claude/skills/`. Read skill files when invoked — don't memorize.
+**Skills (6):** `.claude/skills/`. Read skill files when invoked — don't memorize.
+- start-my-day · close-my-day · checkpoint · braindump · triage · consolidate
+- **Cap: Soft 20 / Hard 25.** Per [[Skill Authoring Standard]] — pre-add gate before creating skill N+1.
 
-**L1 Cache:** `.claude/cache/L1-static.md` — pre-assembled static context (tags, frontmatter, Todoist IDs). **Read this FIRST when executing any skill** instead of reading source files individually.
+**Agents (8):** `.claude/agents/`. Dispatched by skills for heavy lifts.
+- SARATHI · Galaxy Extractor · Knowledge Promoter · Auto-Link · Weekly Review · Inbox Triage · Task Sync · Librarian
+
+**Standards:** `02 - AREAS/SADHANA/Standards/` — 8 canonical docs governing the vault:
+- Project Template · Initiative Index Standard · Frontmatter Standards · Tag Taxonomy · Theme Guide (opt-in) · Skill Authoring Standard · Permissions Standard · Model Routing Standard
+
+**L1 Cache:** `.claude/cache/L1-static.md` — pre-assembled static context (tags, frontmatter, IDs). **Read this FIRST when executing any skill** instead of reading source files individually.
 
 **Todoist Integration (Optional):** Tasks in Todoist, knowledge in Obsidian.
 - IDs: in L1 cache. If IDs show `NOT_CONFIGURED`, skip all Todoist operations silently.
 - Task linking: `<!-- tid:TODOIST_TASK_ID -->` in checkboxes
-- Skills requiring Todoist: `/task-sync` (required), `/start-my-day`, `/close-my-day`, `/braindump`, `/capture` (optional — degrade gracefully without it)
+- Skills/agents requiring Todoist: `Task Sync` (required), `/start-my-day`, `/close-my-day`, `/braindump` (optional — degrade gracefully without it)
 
 **Context Rules:**
-- YAML frontmatter required on all notes
-- Tags from taxonomy in L1 cache only
+- YAML frontmatter required on all notes (5-field minimum per [[Frontmatter Standards]])
+- Tags from taxonomy in L1 cache only — no freeform tags (see [[Tag Taxonomy]])
 - Galaxy = permanent atomic knowledge. MOCs = Maps of Content.
 - Never scan entire vault. Never reference notes that don't exist.
 

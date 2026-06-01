@@ -1,8 +1,20 @@
 # SMRITI — AI-Powered Second Brain
 
-> Your personal knowledge system powered by [Obsidian](https://obsidian.md/) + [Claude Code](https://docs.anthropic.com/en/docs/claude-code). 13 skills, one `CLAUDE.md` file, no plugins required.
+> Your personal knowledge system powered by [Obsidian](https://obsidian.md/) + [Claude Code](https://docs.anthropic.com/en/docs/claude-code). 6 skills, 8 agents, 8 Standards, one `CLAUDE.md` — no plugins required.
 
 SMRITI turns Claude Code into a persistent AI companion that manages your notes, tracks your goals, and builds your personal knowledge graph — all from plain markdown.
+
+---
+
+## What's New in v2.0
+
+> **Major release — three structural revamps.** Users on v1.0 should read the migration walk in `SETUP.md` before upgrading; this is not a drop-in update.
+
+1. **Skills + Agents architecture** — v1.0 had 13 skills; v2.0 ships **6 user-facing skills** + **8 agents** dispatched by those skills for heavy lifts. Smaller skill surface, clearer separation of concerns, lower token cost per invocation.
+2. **Project Structure** — Per-area Project folders (`01 - PROJECTS/{Area}/`), an 18-field locked frontmatter schema, and a canonical Epic / Task / Sub Task hierarchy via [Project Template](02%20-%20AREAS/SADHANA/Standards/Project%20Template.md).
+3. **Area Playbook** — Every Area gets a Playbook with canonical sections (Mission · Operating Rhythm · Initiative Index · Library · Signal Log · Cross-cuts). See the worked example at `02 - AREAS/Example-Area/Example-Area Playbook.md`.
+
+Plus **8 canonical Standards** under `02 - AREAS/SADHANA/Standards/` governing how you author skills, manage permissions, route models, and tag notes.
 
 ---
 
@@ -12,21 +24,23 @@ SMRITI is built on four Sanskrit-named pillars that work together:
 
 **SMRITI** (Memory) — The vault itself. Your permanent, AI-searchable knowledge base built on Obsidian. Notes, connections, and atomic knowledge — all in plain markdown you own forever.
 
-**SARATHI** (Charioteer) — Claude Code as your AI companion. 13 markdown skill files give it capabilities — morning briefs, knowledge extraction, inbox processing. No code, no plugins, just instructions.
+**SARATHI** (Charioteer) — Claude Code as your AI companion. Skill markdown files give it user-facing commands; agent markdown files give it specialized sub-capabilities. No code, no plugins, just instructions.
 
-**SADHANA** (Practice) — Your operating principles. The rules that govern how you and your AI companion work together. Customize these to reflect your values and working style.
+**SADHANA** (Practice) — Your operating principles + the Standards that govern how the system works. Customize these to reflect your values and working style.
 
-**SIDDHI** (Achievement) — Your long-term goal pursuit framework. Track any ambitious multi-week goal — learning a skill, career transition, building a product, writing a book. Structured weekly plans with session management.
+**SIDDHI** (Achievement) — Your long-term goal pursuit framework. Track any ambitious multi-week goal — learning a skill, career transition, building a product, writing a book. (Note: the dedicated goal-tracking skill returns in a future iteration; v2.0 ships the structure but not the bespoke skill.)
 
 ---
 
 ## What You Get
 
 - **Morning/Evening orchestration** — `/start-my-day` and `/close-my-day` handle your daily workflow
-- **Knowledge pipeline** — Capture → Triage → Extract → Promote → Galaxy (permanent knowledge)
-- **SIDDHI goal tracking** — Structured weekly plans with session management via `/siddhi-session`
-- **Task sync** — Optional bi-directional Todoist integration
-- **Weekly/Monthly reviews** — Automated summaries and knowledge consolidation
+- **Knowledge pipeline** — Capture → Triage → Extract → Promote → Galaxy (permanent knowledge), via skills + agents
+- **Project Structure** — 18-field schema · Epic / Task / Sub Task hierarchy · per-area folders
+- **Area Playbook** — canonical sections for every Area in your vault
+- **8 Standards** — Project Template · Initiative Index · Frontmatter · Tag Taxonomy · Theme Guide · Skill Authoring · Permissions · Model Routing
+- **Optional Todoist sync** — bi-directional via the Task Sync agent
+- **Weekly/Monthly reviews** — via Weekly Review agent + `/consolidate` skill
 - **Session persistence** — `/checkpoint` saves your work across terminal sessions
 
 ---
@@ -52,7 +66,7 @@ claude
 
 ```
 Set up SMRITI for me. Read SETUP.md and follow the instructions to configure
-my vault — detect paths, set up MCP, replace placeholders, create areas.
+my vault — detect paths, set up MCP, replace placeholders, create my first Area.
 Walk me through it step by step.
 ```
 
@@ -61,6 +75,8 @@ That's it. Claude will auto-detect your system, configure the MCP connection, as
 When done:
 - **Obsidian** — open this folder as a vault. This is your viewing and browsing layer.
 - **Claude Code** — run skills here. Type `/start-my-day` in Claude Code to begin your first session.
+
+**Migrating from v1.0?** `SETUP.md` has a dedicated "Migrating from v1.0" section. Read it first — v2.0 changes the vault layout and skill→agent surface.
 
 **Which Claude plan?**
 
@@ -102,10 +118,11 @@ If you prefer to configure manually, or if the guided setup had issues:
 ```
 00 - INBOX/          Drop Zone — capture everything here first
   Daily Notes/       Your daily session logs
-01 - PROJECTS/       Active projects with clear end dates
+01 - PROJECTS/       Active projects (per-area folders)
+  Example-Area/      Worked example Project file
 02 - AREAS/          Ongoing responsibilities
-  SIDDHI/            Your long-term goal pursuit
-  SADHANA/           Operating principles
+  Example-Area/      Worked example Area (Playbook + CLAUDE.md)
+  SADHANA/           Operating principles + 8 canonical Standards
 03 - RESOURCES/      Reference material
 04 - ARCHIVES/       Completed/inactive items
 05 - GALAXY (The Atlas)/  Permanent atomic knowledge
@@ -114,25 +131,33 @@ x Extra/             Templates, guides
 
 ---
 
-## The 13 Skills
+## The 6 Skills + 8 Agents
 
-Skills are markdown instruction files in `.claude/skills/`. Claude Code reads them when you invoke a command — no code, no plugins.
+Skills are user-facing markdown commands in `.claude/skills/`. Agents are specialized sub-capabilities in `.claude/agents/` dispatched by skills for heavy lifts.
+
+### Skills (6 — user-invocable)
 
 | Skill | What it does | Todoist? |
 |-------|-------------|----------|
 | `/start-my-day` | Morning brief, daily note, task planning | Optional |
 | `/close-my-day` | Evening review, harvest learnings, draft tomorrow | Optional |
 | `/checkpoint` | Save session state across terminal closes | No |
-| `/capture` | Quick-capture anything, auto-route by domain | Optional |
 | `/braindump` | Raw thought → structured note with action items | Optional |
 | `/triage` | Process inbox items to correct folders | No |
-| `/extract` | Pull atomic ideas from notes into Galaxy | No |
-| `/promote` | Move mature Area knowledge to Galaxy | No |
-| `/connect` | Find and suggest wikilinks between notes | No |
-| `/weekly-review` | Automated weekly summary and carryover | No |
 | `/consolidate` | Monthly knowledge synthesis and MOC updates | No |
-| `/task-sync` | Bi-directional Obsidian ↔ Todoist sync | Required |
-| `/siddhi-session` | Track any long-term goal with structured weekly plans | No |
+
+### Agents (8 — dispatched by skills)
+
+| Agent | Role |
+|-------|------|
+| SARATHI | Personal AI companion archetype (universal) |
+| Galaxy Extractor | Pull atomic ideas from notes into Galaxy |
+| Knowledge Promoter | Promote mature Area knowledge to Galaxy |
+| Auto-Link | Find and suggest wikilinks between notes |
+| Weekly Review | Automated weekly summary and carryover |
+| Inbox Triage | Heavy classification pass on inbox items |
+| Task Sync | Bi-directional Obsidian ↔ Todoist sync |
+| Librarian | Vault hygiene, broken-link detection, orphan cleanup |
 
 ---
 
@@ -147,40 +172,47 @@ INBOX    AREAS    GALAXY    GALAXY
          RESOURCES   (atomic)  (synthesized)
 ```
 
-1. **Capture** raw thoughts with `/capture` or `/braindump`
-2. **Triage** inbox items to the right folder with `/triage`
-3. **Extract** atomic ideas from rich notes with `/extract`
-4. **Promote** mature knowledge to permanent Galaxy notes with `/promote`
-5. **Connect** ideas across your vault with `/connect`
+1. **Capture** raw thoughts with `/braindump`
+2. **Triage** inbox items to the right folder with `/triage` (dispatches Inbox Triage agent)
+3. **Extract** atomic ideas via the Galaxy Extractor agent
+4. **Promote** mature knowledge to permanent Galaxy notes via the Knowledge Promoter agent
+5. **Connect** ideas across your vault via the Auto-Link agent (cascaded from `/close-my-day` on Fridays)
 
 ### Daily Flow
 
 ```
 Morning:  /start-my-day  → Daily note, brief, quest planning
-During:   /capture        → Quick-capture ideas and tasks
+During:   /braindump      → Capture ideas and tasks
           /checkpoint     → Save state before closing terminal
 Evening:  /close-my-day   → Review, harvest, plan tomorrow
 ```
 
-### SIDDHI — Goal Tracking
+---
 
-```
-/siddhi-session start  → Begin a study/work session
-/siddhi-session close  → Log insights, update progress
-/siddhi-session status → See where you stand
-```
+## Standards (governing docs)
 
-Track any long-term goal with weekly plans, session notes, progress logging, and Galaxy knowledge extraction.
+8 canonical Standards live under `02 - AREAS/SADHANA/Standards/`. Read these once; they're the rulebook:
+
+| Standard | Governs |
+|---|---|
+| [Project Template](02%20-%20AREAS/SADHANA/Standards/Project%20Template.md) | 18-field frontmatter · Epic / Task / Sub Task hierarchy · file naming |
+| [Initiative Index Standard](02%20-%20AREAS/SADHANA/Standards/Initiative%20Index%20Standard.md) | Single Project-file surface · status vocabulary · Todoist mapping |
+| [Frontmatter Standards](02%20-%20AREAS/SADHANA/Standards/Frontmatter%20Standards.md) | 5-field minimum on every note · per-note-type extras · file naming |
+| [Tag Taxonomy](02%20-%20AREAS/SADHANA/Standards/Tag%20Taxonomy.md) | Closed tag set · namespaces · retired-tag pattern |
+| [Theme Guide](02%20-%20AREAS/SADHANA/Standards/Theme%20Guide.md) | **Opt-in** vault theme (vocabulary, callouts, emoji palette) |
+| [Skill Authoring Standard](02%20-%20AREAS/SADHANA/Standards/Skill%20Authoring%20Standard.md) | Skill size limit · frontmatter · pre-add gate · sub-agent patterns |
+| [Permissions Standard](02%20-%20AREAS/SADHANA/Standards/Permissions%20Standard.md) | 3-question pre-add gate · anti-patterns · known harness limits |
+| [Model Routing Standard](02%20-%20AREAS/SADHANA/Standards/Model%20Routing%20Standard.md) | Haiku / Sonnet / Opus routing by task class |
 
 ---
 
 ## Customization
 
 ### Adding Areas
-Create a new folder in `02 - AREAS/` with a `CLAUDE.md` file describing the area. Update L1 cache tags.
+Copy `02 - AREAS/Example-Area/` (Playbook + CLAUDE.md), rename, fill placeholders. Create matching `01 - PROJECTS/{Your-Area}/` folder. Update L1 cache tags.
 
 ### Custom Tags
-Edit `.claude/cache/L1-static.md` Section 1 to add your domain tags.
+Edit `.claude/cache/L1-static.md` Section 1 to add your domain tags. Per the [Tag Taxonomy](02%20-%20AREAS/SADHANA/Standards/Tag%20Taxonomy.md) — closed set, no freeform.
 
 ### Schedule
 Edit `.claude/cache/L1-static.md` Section 6 to define your daily time blocks.
@@ -188,6 +220,9 @@ Edit `.claude/cache/L1-static.md` Section 6 to define your daily time blocks.
 ### Todoist
 1. Install the [Todoist MCP server](https://github.com/greirson/mcp-todoist)
 2. Run the setup prompt again or manually edit `.claude/cache/L1-static.md` Section 4
+
+### Theme
+The [Theme Guide](02%20-%20AREAS/SADHANA/Standards/Theme%20Guide.md) is **opt-in**. Adopt the example "Architect's Codex" theme, customize your own, or skip entirely — SMRITI works with plain vocabulary too.
 
 ---
 
@@ -197,7 +232,8 @@ SMRITI works without any plugins — Claude Code handles all note creation and e
 
 | Plugin | What it adds |
 |--------|-------------|
-| **Dataview** | Live queries — dashboards, progress tables, auto-counts |
+| **Dataview** | Live queries — Initiative Index tables, progress dashboards, auto-counts |
+| **MetaBind** | Inline form controls for the Project Template Quick Edit block |
 | **Templater** | Dynamic templates with date math and variables |
 | **Calendar** | Visual daily note navigation |
 | **Graph View** (built-in) | Visualize your knowledge graph |
