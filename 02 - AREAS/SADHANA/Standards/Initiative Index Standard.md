@@ -169,7 +169,7 @@ Per locked schema 2026-05-10. Todoist sync is **optional** — opt in during set
 
 **Closure rule:** items close in declared sequence. Children close before parents.
 
-**Sprint Board project_id:** `<YOUR_SPRINT_BOARD_ID>` (set during setup if you opt into Todoist sync).
+**Sprint Board project_id:** `{{SPRINT_BOARD_PROJECT_ID}}` (set during setup if you opt into Todoist sync).
 
 ---
 

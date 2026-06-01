@@ -328,7 +328,7 @@ Vault Project file              Todoist
 
 > **Sprint Board lanes** (Inbox · Percolating · Backlog · Planned · Icebox) live per-task in Todoist; Initiative/Task-level `category` field dropped 2026-05-10 as redundant.
 
-Sprint Board project_id: `<YOUR_SPRINT_BOARD_ID>` (set during setup if you opt into Todoist sync).
+Sprint Board project_id: `{{SPRINT_BOARD_PROJECT_ID}}` (set during setup if you opt into Todoist sync).
 
 ---
 

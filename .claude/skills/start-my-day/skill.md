@@ -43,7 +43,7 @@ Read `.claude/states/workflow-state.md` `last_knowledge_consolidation`.
 - **Daily intention quote:** rotate — read prior day to avoid repeat
 
 ## Phase 4: Read Sprint Board → Pick Today's Work
-1. `todoist_task_get` filter: project_id `<YOUR_SPRINT_BOARD_ID>`, section `Planned`, label `day/{today-name}` OR due_date today
+1. `todoist_task_get` filter: project_id `{{SPRINT_BOARD_PROJECT_ID}}`, section `Planned`, label `day/{today-name}` OR due_date today
 2. Classify each task:
    - **Quest:** `effort/` label ≥ 1h OR `type/quest` label OR high-impact (P1/P2)
    - **Bounty:** `effort/` label ≤ 30m OR `type/bounty` label

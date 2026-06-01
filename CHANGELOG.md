@@ -1,6 +1,6 @@
 # Changelog
 
-## v2.0.0 — Architecture + Project Structure + Area Playbook (2026-06-14, target)
+## v2.0.0 — Architecture + Project Structure + Area Playbook (2026-06-01)
 
 > "Three structural revamps — skills + agents architecture, per-area Project structure, canonical Area Playbook."
 

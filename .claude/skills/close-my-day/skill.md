@@ -75,5 +75,5 @@ Update `.claude/states/workflow-state.md`: `last_close_my_day: today` (all days)
 ## Rules
 - All proposed Tasks require approval before vault write.
 - Completion is one-way: Todoist → vault.
-- Sprint Board project (`<YOUR_SPRINT_BOARD_ID>`) ONLY.
+- Sprint Board project (`{{SPRINT_BOARD_PROJECT_ID}}`) ONLY.
 - Read sync rules doc when in doubt.

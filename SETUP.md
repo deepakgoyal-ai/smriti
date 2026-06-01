@@ -37,7 +37,7 @@ These v1.0 skills are retired or converted to agents in v2.0:
 1. Back up the existing vault (`tar czf ../smriti-v1-backup.tgz .`)
 2. Replace `.claude/skills/` and `.claude/agents/` from this repo
 3. Replace `02 - AREAS/SADHANA/Standards/` from this repo
-4. Run `02 - AREAS/Example-Area/Example-Area Playbook.md` as the canonical template for every existing Area's new Playbook
+4. Use `02 - AREAS/Example-Area/Example-Area Playbook.md` as the canonical template for every existing Area's new Playbook
 5. Run `/triage` on `00 - INBOX/` to clean up; existing notes keep working
 6. Continue to Step 1 below to refresh MCP config + placeholders
 
@@ -94,17 +94,31 @@ In `.claude/cache/L1-static.md`:
 - Replace `{{YYYY-MM-DD}}` with today's date
 - Replace `{{DAY_START}}` and `{{DAY_END}}` with user's times
 
-## Step 5: Todoist (Optional)
+(Sprint Board placeholders in L1 cache and `02 - AREAS/SADHANA/Todoist Sync Rules.md` are handled in Step 5.)
+
+## Step 5: Todoist Sprint Board (Optional)
 
 Ask: "Do you use Todoist for task management? SMRITI can sync tasks bi-directionally via the Task Sync agent. (y/n)"
 
-If yes:
-- Ask for the Sprint Board project ID
-- Replace `<YOUR_SPRINT_BOARD_ID>` in L1 cache and any Standards referencing it
-- Note: They'll also need the Todoist MCP server (`@greirson/mcp-todoist`)
+If yes, walk the user through setup:
+
+1. In Todoist, create a project named `Sprint Board` with **5 sections in this order**: `Inbox` · `Percolating` · `Backlog` · `Planned` · `Icebox`.
+2. Ask for the 6 IDs (find each in the Todoist URL when opened):
+   - Sprint Board project ID
+   - Inbox section ID
+   - Percolating section ID
+   - Backlog section ID
+   - Planned section ID
+   - Icebox section ID
+3. Substitute the 6 placeholders in **both** files:
+   - `.claude/cache/L1-static.md` (Section 5 — Todoist Sync Rules summary)
+   - `02 - AREAS/SADHANA/Todoist Sync Rules.md` (§1 Project scope + §15 Section IDs)
+
+   Placeholder names: `{{SPRINT_BOARD_PROJECT_ID}}` · `{{SPRINT_BOARD_INBOX_ID}}` · `{{SPRINT_BOARD_PERCOLATING_ID}}` · `{{SPRINT_BOARD_BACKLOG_ID}}` · `{{SPRINT_BOARD_PLANNED_ID}}` · `{{SPRINT_BOARD_ICEBOX_ID}}`
+4. Note: they'll also need the Todoist MCP server (`@greirson/mcp-todoist`).
 
 If no:
-- IDs stay as `NOT_CONFIGURED` / placeholder — skills + Task Sync agent will skip Todoist operations silently
+- Placeholders stay as-is in L1 cache + Sync Rules — Task Sync agent will skip Todoist operations silently when invoked. The `Category::` field in Project Tasks still works as a vault-only sprint-tracking signal (Dataview-queryable).
 
 ## Step 6: Create Your First Area
 

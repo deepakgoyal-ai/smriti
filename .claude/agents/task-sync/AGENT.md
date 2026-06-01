@@ -192,7 +192,7 @@ For each Task in `tasks_to_push`:
 
    If any check fails, skip the task and add to `failed: [{ tid_or_vault_path, reason: "preflight_failed:<which_check>" }]`. Do NOT silently substitute defaults.
 
-2. **Create call** — `mcp__todoist__todoist_task_create` with `project_id: <YOUR_SPRINT_BOARD_ID>`, `section_id: <from proposal>`, `content: <title with prefix>`, `labels: <full array>`, plus description / priority / due_date / duration.
+2. **Create call** — `mcp__todoist__todoist_task_create` with `project_id: {{SPRINT_BOARD_PROJECT_ID}}`, `section_id: <from proposal>`, `content: <title with prefix>`, `labels: <full array>`, plus description / priority / due_date / duration.
 
 3. **Post-write validation (MANDATORY)** — immediately call `mcp__todoist__todoist_task_get` with the returned `id`. Verify:
    - `content` matches proposal `title` exactly (prefix preserved)
@@ -258,7 +258,7 @@ close_failures: [{tid, reason}]                  # apply mode only
 
 ## Rules
 
-- Sprint Board project (`<YOUR_SPRINT_BOARD_ID>`) ONLY. Never write to any other Todoist project.
+- Sprint Board project (`{{SPRINT_BOARD_PROJECT_ID}}`) ONLY. Never write to any other Todoist project.
 - Completion is one-way: Todoist → vault. Never the reverse.
 - `**Status::** blocked` = skip sync; never sync the Status field itself.
 - Tids are HTML comments — never hand-edit; this agent stamps them.

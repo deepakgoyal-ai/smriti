@@ -215,11 +215,11 @@ Copy `02 - AREAS/Example-Area/` (Playbook + CLAUDE.md), rename, fill placeholder
 Edit `.claude/cache/L1-static.md` Section 1 to add your domain tags. Per the [Tag Taxonomy](02%20-%20AREAS/SADHANA/Standards/Tag%20Taxonomy.md) — closed set, no freeform.
 
 ### Schedule
-Edit `.claude/cache/L1-static.md` Section 6 to define your daily time blocks.
+Edit `.claude/cache/L1-static.md` Section 9 (Operating Rhythm) to define your daily time blocks.
 
 ### Todoist
 1. Install the [Todoist MCP server](https://github.com/greirson/mcp-todoist)
-2. Run the setup prompt again or manually edit `.claude/cache/L1-static.md` Section 4
+2. Re-run `setup.sh` and answer yes to the Todoist prompt — OR manually substitute the Sprint Board placeholders in `.claude/cache/L1-static.md` Section 5 and `02 - AREAS/SADHANA/Todoist Sync Rules.md`
 
 ### Theme
 The [Theme Guide](02%20-%20AREAS/SADHANA/Standards/Theme%20Guide.md) is **opt-in**. Adopt the example "Architect's Codex" theme, customize your own, or skip entirely — SMRITI works with plain vocabulary too.

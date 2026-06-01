@@ -69,7 +69,7 @@ Every idea executed teaches your AI something. Every Galaxy note compounds. Ever
 ## Operating Principles
 
 1. **Knowledge before code** — write a vault note before building a tool. If the idea survives a week, automate it.
-2. **Capture first, organize later** — speed over precision. `/capture` exists so nothing gets lost. `/triage` organizes later.
+2. **Capture first, organize later** — speed over precision. `/braindump` exists so nothing gets lost. `/triage` organizes later.
 3. **Compounding over optimization** — measure what was learned, not just done. Galaxy notes compound. Completed tasks don't.
 4. **Action over planning** — when in doubt, do the next small thing. Three messy notes beat one perfect plan.
 5. **The system improves itself** — your AI uses your vault to get better. Feedback memories, connections, patterns — every session makes it smarter.
@@ -83,7 +83,7 @@ Every idea executed teaches your AI something. Every Galaxy note compounds. Ever
 |   Obsidian      |     |   Claude Code    |
 |   (View Layer)  |     |   (Operate)      |
 |                 |     |                  |
-|  Browse notes   |<--->|  13 skills       |
+|  Browse notes   |<--->|  6 skills+8 agents|
 |  Graph view     |     |  MCP connection  |
 |  Search         |     |  State tracking  |
 +-----------------+     +------------------+
@@ -106,12 +106,12 @@ Every idea executed teaches your AI something. Every Galaxy note compounds. Ever
 
 ## Daily Rhythm
 
-> Customize this in `.claude/cache/L1-static.md` Section 6.
+> Customize this in `.claude/cache/L1-static.md` Section 9 (Operating Rhythm).
 
 | When | What |
 |------|------|
 | Morning | `/start-my-day` — daily note, brief, plan quests |
-| During the day | `/capture` — grab ideas before they're lost |
+| During the day | `/braindump` — grab ideas before they're lost |
 | Before closing terminal | `/checkpoint` — save state |
 | Evening | `/close-my-day` — review, harvest learnings, plan tomorrow |
 
@@ -124,7 +124,7 @@ Every idea executed teaches your AI something. Every Galaxy note compounds. Ever
 | **Monday** | Start of week — set priorities, clear backlog |
 | **Wednesday** | Mid-week pulse — on track or recalibrate? |
 | **Friday** | `/close-my-day` includes lightweight weekly summary |
-| **Weekend** | `/weekly-review` for full reflection. SIDDHI study sessions. |
+| **Weekend** | Sunday `/close-my-day` dispatches the Weekly Review agent for full reflection. Use the rest of the weekend as fluid time on your active goals. |
 
 ---
 
