@@ -43,108 +43,113 @@ echo ""
 read -p "What time does your day start? (e.g., 5 AM, 6 AM, 7 AM): " DAY_START
 read -p "What time does your day end? (e.g., 9 PM, 10 PM, 11 PM): " DAY_END
 
-# --- Step 3: Todoist (Optional) ---
+# --- Step 3: Todoist Sprint Board (Optional) ---
 echo ""
 echo "Todoist integration is optional. It enables task syncing between"
-echo "your vault and Todoist. Requires @greirson/mcp-todoist MCP server."
+echo "your vault Project files and a single Todoist Sprint Board project."
+echo "Requires @greirson/mcp-todoist MCP server."
 echo ""
-read -p "Configure Todoist? (y/n): " CONFIGURE_TODOIST
+echo "Before answering yes:"
+echo "  1. In Todoist, create a project named 'Sprint Board'"
+echo "  2. Add 5 sections in this exact order: Inbox · Percolating · Backlog · Planned · Icebox"
+echo "  3. Copy the project ID + each section ID from the URLs"
+echo ""
+read -p "Configure Todoist Sprint Board? (y/n): " CONFIGURE_TODOIST
 
-TODOIST_PERSONAL_ID="NOT_CONFIGURED"
-TODOIST_SIDDHI_ID="NOT_CONFIGURED"
-TODOIST_SMRITI_ID="NOT_CONFIGURED"
+SPRINT_BOARD_PROJECT_ID="NOT_CONFIGURED"
+SPRINT_BOARD_INBOX_ID="NOT_CONFIGURED"
+SPRINT_BOARD_PERCOLATING_ID="NOT_CONFIGURED"
+SPRINT_BOARD_BACKLOG_ID="NOT_CONFIGURED"
+SPRINT_BOARD_PLANNED_ID="NOT_CONFIGURED"
+SPRINT_BOARD_ICEBOX_ID="NOT_CONFIGURED"
 
 if [[ "$CONFIGURE_TODOIST" == "y" || "$CONFIGURE_TODOIST" == "Y" ]]; then
   echo ""
-  echo "Enter your Todoist project IDs (find them in Todoist app → project URL):"
-  read -p "  Personal project ID: " TODOIST_PERSONAL_ID
-  read -p "  SIDDHI project ID: " TODOIST_SIDDHI_ID
-  read -p "  SMRITI/Vault project ID (or press Enter to skip): " TODOIST_SMRITI_ID
-  TODOIST_SMRITI_ID=${TODOIST_SMRITI_ID:-NOT_CONFIGURED}
+  echo "Enter your Sprint Board IDs (find them in the Todoist URL when you open each):"
+  read -p "  Sprint Board project ID: " SPRINT_BOARD_PROJECT_ID
+  read -p "  Inbox section ID: " SPRINT_BOARD_INBOX_ID
+  read -p "  Percolating section ID: " SPRINT_BOARD_PERCOLATING_ID
+  read -p "  Backlog section ID: " SPRINT_BOARD_BACKLOG_ID
+  read -p "  Planned section ID: " SPRINT_BOARD_PLANNED_ID
+  read -p "  Icebox section ID: " SPRINT_BOARD_ICEBOX_ID
 fi
 
 # --- Step 4: Replace placeholders (using python3 for safety with special chars) ---
 echo ""
 echo "Configuring your vault..."
 
+SYNC_RULES_PATH="02 - AREAS/SADHANA/Todoist Sync Rules.md"
+
 if command -v python3 &> /dev/null; then
   python3 -c "
 import pathlib
 
-# CLAUDE.md
-claude_md = pathlib.Path('CLAUDE.md').read_text()
-claude_md = claude_md.replace('{{YOUR_NAME}}', '''$USER_NAME''')
-claude_md = claude_md.replace('{{YOUR_DESCRIPTION}}', '''$USER_DESCRIPTION''')
-pathlib.Path('CLAUDE.md').write_text(claude_md)
+substitutions = {
+    '{{YOUR_NAME}}': '''$USER_NAME''',
+    '{{YOUR_DESCRIPTION}}': '''$USER_DESCRIPTION''',
+    '{{YYYY-MM-DD}}': '$TODAY',
+    '{{DAY_START}}': '$DAY_START',
+    '{{DAY_END}}': '$DAY_END',
+    '{{SPRINT_BOARD_PROJECT_ID}}': '$SPRINT_BOARD_PROJECT_ID',
+    '{{SPRINT_BOARD_INBOX_ID}}': '$SPRINT_BOARD_INBOX_ID',
+    '{{SPRINT_BOARD_PERCOLATING_ID}}': '$SPRINT_BOARD_PERCOLATING_ID',
+    '{{SPRINT_BOARD_BACKLOG_ID}}': '$SPRINT_BOARD_BACKLOG_ID',
+    '{{SPRINT_BOARD_PLANNED_ID}}': '$SPRINT_BOARD_PLANNED_ID',
+    '{{SPRINT_BOARD_ICEBOX_ID}}': '$SPRINT_BOARD_ICEBOX_ID',
+}
 
-# L1 Cache
-l1 = pathlib.Path('.claude/cache/L1-static.md').read_text()
-l1 = l1.replace('{{YYYY-MM-DD}}', '$TODAY')
-l1 = l1.replace('{{TODOIST_PERSONAL_ID}}', '$TODOIST_PERSONAL_ID')
-l1 = l1.replace('{{TODOIST_SIDDHI_ID}}', '$TODOIST_SIDDHI_ID')
-l1 = l1.replace('{{TODOIST_SMRITI_ID}}', '$TODOIST_SMRITI_ID')
-l1 = l1.replace('{{DAY_START}}', '$DAY_START')
-l1 = l1.replace('{{DAY_END}}', '$DAY_END')
-pathlib.Path('.claude/cache/L1-static.md').write_text(l1)
+targets = [
+    pathlib.Path('CLAUDE.md'),
+    pathlib.Path('.claude/cache/L1-static.md'),
+    pathlib.Path('$SYNC_RULES_PATH'),
+]
+
+for path in targets:
+    if not path.exists():
+        continue
+    text = path.read_text()
+    for placeholder, value in substitutions.items():
+        text = text.replace(placeholder, value)
+    path.write_text(text)
 "
 else
   # Fallback to sed (may break on special characters in description)
   echo "Warning: python3 not found, using sed (special characters in name/description may cause issues)"
-  if [[ "$OS" == "macOS" ]]; then
-    sed -i '' "s|{{YOUR_NAME}}|$USER_NAME|g" CLAUDE.md
-    sed -i '' "s|{{YOUR_DESCRIPTION}}|$USER_DESCRIPTION|g" CLAUDE.md
-    sed -i '' "s|{{YYYY-MM-DD}}|$TODAY|g" .claude/cache/L1-static.md
-    sed -i '' "s|{{TODOIST_PERSONAL_ID}}|$TODOIST_PERSONAL_ID|g" .claude/cache/L1-static.md
-    sed -i '' "s|{{TODOIST_SIDDHI_ID}}|$TODOIST_SIDDHI_ID|g" .claude/cache/L1-static.md
-    sed -i '' "s|{{TODOIST_SMRITI_ID}}|$TODOIST_SMRITI_ID|g" .claude/cache/L1-static.md
-    sed -i '' "s|{{DAY_START}}|$DAY_START|g" .claude/cache/L1-static.md
-    sed -i '' "s|{{DAY_END}}|$DAY_END|g" .claude/cache/L1-static.md
-  else
-    sed -i "s|{{YOUR_NAME}}|$USER_NAME|g" CLAUDE.md
-    sed -i "s|{{YOUR_DESCRIPTION}}|$USER_DESCRIPTION|g" CLAUDE.md
-    sed -i "s|{{YYYY-MM-DD}}|$TODAY|g" .claude/cache/L1-static.md
-    sed -i "s|{{TODOIST_PERSONAL_ID}}|$TODOIST_PERSONAL_ID|g" .claude/cache/L1-static.md
-    sed -i "s|{{TODOIST_SIDDHI_ID}}|$TODOIST_SIDDHI_ID|g" .claude/cache/L1-static.md
-    sed -i "s|{{TODOIST_SMRITI_ID}}|$TODOIST_SMRITI_ID|g" .claude/cache/L1-static.md
-    sed -i "s|{{DAY_START}}|$DAY_START|g" .claude/cache/L1-static.md
-    sed -i "s|{{DAY_END}}|$DAY_END|g" .claude/cache/L1-static.md
-  fi
+
+  apply_sed() {
+    local file="$1"
+    [ -f "$file" ] || return 0
+    if [[ "$OS" == "macOS" ]]; then
+      SED_INPLACE=(-i '')
+    else
+      SED_INPLACE=(-i)
+    fi
+    sed "${SED_INPLACE[@]}" \
+      -e "s|{{YOUR_NAME}}|$USER_NAME|g" \
+      -e "s|{{YOUR_DESCRIPTION}}|$USER_DESCRIPTION|g" \
+      -e "s|{{YYYY-MM-DD}}|$TODAY|g" \
+      -e "s|{{DAY_START}}|$DAY_START|g" \
+      -e "s|{{DAY_END}}|$DAY_END|g" \
+      -e "s|{{SPRINT_BOARD_PROJECT_ID}}|$SPRINT_BOARD_PROJECT_ID|g" \
+      -e "s|{{SPRINT_BOARD_INBOX_ID}}|$SPRINT_BOARD_INBOX_ID|g" \
+      -e "s|{{SPRINT_BOARD_PERCOLATING_ID}}|$SPRINT_BOARD_PERCOLATING_ID|g" \
+      -e "s|{{SPRINT_BOARD_BACKLOG_ID}}|$SPRINT_BOARD_BACKLOG_ID|g" \
+      -e "s|{{SPRINT_BOARD_PLANNED_ID}}|$SPRINT_BOARD_PLANNED_ID|g" \
+      -e "s|{{SPRINT_BOARD_ICEBOX_ID}}|$SPRINT_BOARD_ICEBOX_ID|g" \
+      "$file"
+  }
+
+  apply_sed "CLAUDE.md"
+  apply_sed ".claude/cache/L1-static.md"
+  apply_sed "$SYNC_RULES_PATH"
 fi
 
-# --- Step 5: Create SIDDHI area CLAUDE.md ---
-cat > "02 - AREAS/SIDDHI/CLAUDE.md" << 'SIDDHIEOF'
-# SIDDHI — Long-Term Goal Pursuit
-
-> SIDDHI (Sanskrit: achievement, mastery). Your structured path to a long-term goal.
-
-## What This Is
-
-Your goal tracking area. Weekly plans, session notes, progress tracking.
-
-## Current Status
-
-- **Phase:** 1
-- **Current week:** Week 1
-- **Plan:** See `Weekly Plans/` for detailed weekly breakdowns
-
-## Folder Structure
-
-`Weekly Plans/Week-*.md` · `Session Notes/W{NN}/` · `Progress Log.md`
-
-## Key Rules
-
-- Weekly plans use your time slots from L1 cache
-- Galaxy target: 2 notes/week minimum
-- One session note per day
-- `/siddhi-session start` and `/siddhi-session close` handle all tracking
-SIDDHIEOF
-
-# --- Step 6: Create daily note directory for today ---
+# --- Step 5: Create daily note directory for today ---
 YEAR=$(date +%Y)
 MONTH=$(date +%b)
 mkdir -p "00 - INBOX/Daily Notes/$YEAR/$MONTH"
 
-# --- Step 7: Configure Obsidian MCP server ---
+# --- Step 6: Configure Obsidian MCP server ---
 echo ""
 echo "Configuring Obsidian MCP server for Claude Code..."
 
@@ -179,18 +184,19 @@ else
   echo "  - Or configure manually — see Manual Setup in README."
 fi
 
-# --- Step 8: Summary ---
+# --- Step 7: Summary ---
 echo ""
 echo "  - CLAUDE.md configured"
 echo "  - L1 cache configured"
-echo "  - SIDDHI area created"
+echo "  - Todoist Sync Rules configured"
 echo "  - SADHANA operating system ready (customize in 02 - AREAS/SADHANA/)"
+echo "  - Example-Area scaffold ready (rename + customize in 02 - AREAS/Example-Area/)"
 echo "  - Daily note directory ready"
 
-if [[ "$TODOIST_PERSONAL_ID" != "NOT_CONFIGURED" ]]; then
-  echo "  - Todoist IDs configured"
+if [[ "$SPRINT_BOARD_PROJECT_ID" != "NOT_CONFIGURED" ]]; then
+  echo "  - Sprint Board IDs substituted into cache + sync rules"
 else
-  echo "  - Todoist skipped (configure later in .claude/cache/L1-static.md)"
+  echo "  - Todoist skipped (placeholders remain; re-run setup.sh or hand-edit to enable later)"
 fi
 
 echo ""
@@ -205,7 +211,7 @@ echo "  3. Type '/start-my-day' to begin"
 echo ""
 echo "Optional:"
 echo "  - Edit .claude/cache/L1-static.md to customize tags and schedule"
-echo "  - Add more areas in 02 - AREAS/"
+echo "  - Rename 02 - AREAS/Example-Area/ to your first real domain"
 echo "  - Install Obsidian plugins: Dataview, Templater, Calendar"
 echo "  - Set up Todoist MCP for task syncing"
 echo ""
