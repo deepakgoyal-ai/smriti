@@ -1,45 +1,46 @@
 ---
 name: triage
 description: Process and route items from 00 - INBOX to correct IPARAG folders
-version: 1.0
+version: 2.0
+model_class: sonnet
 ---
 
 # /triage — Inbox Processing
 
+> Heavy lift (scan + classify + propose) delegated to **Inbox Triage agent** (long-context). This skill is the interactive routing harness.
+
 ## Trigger
-`/triage` or "process the inbox".
 
-## Steps
+- `/triage` — full INBOX scan
+- `/triage inbox` — INBOX queue only
 
-1. **Scan** `00 - INBOX/` (exclude `Daily Notes/`)
-2. **Classify each note:**
-   - Project task → `01 - PROJECTS/`
-   - Ongoing area → `02 - AREAS/{area}/`
-   - Reference → `03 - RESOURCES/{category}/`
-   - Completed/outdated → `04 - ARCHIVES/`
-   - Atomic idea → `05 - GALAXY (The Atlas)/`
-   - Unsure → leave with `#status/inbox`
-3. **Per note:** add/update frontmatter, add taxonomy tags, suggest 3-5 wikilinks, rename to `YYYY-MM-DD-slug.md` if needed
-4. **Show routing table**, ask confirmation before moving
+## Phase 1: Dispatch Inbox Triage agent
 
-Never delete notes. Never move Daily Notes. When unsure, ask. Only reference existing notes.
+```
+Agent(subagent_type="Inbox Triage", mode={full|inbox_only})
+→ returns: inbox_queue: [...]
+```
+
+## Phase 2: INBOX queue — interactive routing
+
+Show routing table from agent's `inbox_queue`:
+
+| Fragment | Destination | Tags | Warp Links | Action |
+|---|---|---|---|---|
+| {file} | {IPARAG path} | {tags} | {wikilinks} | commit / edit / skip |
+
+For each row, ask confirmation. On confirm: add/update frontmatter, add tags, suggest wikilinks, rename to `YYYY-MM-DD-slug.md`, move to destination.
 
 ## Output
 
 ```
-> [!abstract] DROP ZONE SCAN — {N} fragments detected
+> [!check] ✅ DROP ZONE CLEAR
+> {N} committed · {N} exalted · {N} left in stash
 ```
 
-| Fragment | Destination | Tags | Links | Action |
-|----------|-------------|------|-------|--------|
-| note.md | 02 - AREAS/ | topic | [[Related]] | route |
+## Rules
 
-```
-> [!tip] ROUTING SUGGESTION
-> {N} to route · {N} Galaxy candidates — confirm to proceed.
-```
-
-```
-> [!check] DROP ZONE CLEAR
-> {N} routed · {N} Galaxy candidates · {N} left in inbox
-```
+- Never delete notes. Never move Daily Notes.
+- When unsure → ask.
+- Only reference existing notes (agent verifies wikilink targets before proposing).
+- Tags from L1 cache §1 taxonomy only.

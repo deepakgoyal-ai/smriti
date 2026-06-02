@@ -1,148 +1,107 @@
 ---
 name: start-my-day
-description: "Morning orchestrator — daily note, SIDDHI brief, day-aware guidance"
-version: 1.0
+description: Morning orchestrator — picks today's Quests + Bounties from Sprint Board into Daily Note (no task creation)
+version: 2.0
+model_class: sonnet
 ---
 
 # /start-my-day
 
-> Morning orchestrator. Creates daily note, generates brief, plans quests.
+> **Sync model:** This skill **PICKS** from Sprint Board, never creates Todoist tasks. All task creation gates through Task Sync agent (auto-runs Sunday `/close-my-day` Phase 6).
 
----
+## Context Loading
+Read `.claude/cache/L1-static.md` for tags, theme, Todoist IDs, weekday schedule.
 
-## 1. Load Context
+## Phase 0: Atlas + Yesterday Stats (all days)
+1. Count `.md` in `05 - GALAXY (The Atlas)/` → `atlas_count`
+2. Count `.md` in `00 - INBOX/` excluding `Daily Notes/` and `0 -*` files → `fragment_count`
+3. Read yesterday's `.claude/states/usage/YYYY-MM-DD.json` → `yesterday_tokens`, `yesterday_cost`
 
-- Read `.claude/cache/L1-static.md` for tags, schedule, Todoist IDs
-- Get today's date + day of week
-- Determine day type:
-  - **Weekday (Mon-Fri):** Full brief
-  - **Saturday:** SIDDHI focus
-  - **Sunday:** Light brief (drop zone + intentions only)
+## Phase 1: Detect Context
+- Today's date + day of week
+- **Weekday (Mon-Fri):** Full Work + Goal brief
+- **Saturday:** Goal focus (skip Work)
+- **Sunday:** Light brief + heads-up: "Sunday `/close-my-day` runs sprint planning + auto Task Sync agent (~1h)."
 
----
-
-## 2. Vault Stats
-
-- Count `.md` files in `05 - GALAXY (The Atlas)/` → `atlas_count`
-- Count `.md` files in `00 - INBOX/` excluding `Daily Notes/` → `fragment_count`
-
----
-
-## 3. Create Daily Note
-
-**Path:** `00 - INBOX/Daily Notes/{YYYY}/{MMM}/{YYYY-MM-DD}.md`
-
-- If exists → skip to step 4
-- If not → create from `x Extra/Templates/Tpl-Daily-Note.md`
-- Compute: `yesterday`, `tomorrow`, `dayName`, `fullDate`
-- Pick a different Daily Intention quote than yesterday's note
-
-### 3a. Generate Session Log
-
-Read `day_start` and `day_end` from L1 cache (Section 6). Generate hourly rows between those times.
-
-- **Weekdays:** Fill Planned column from L1 cache schedule. Add quest indicators next to relevant blocks.
-- **Weekends:** Only fill anchors (`/start-my-day`, `/close-my-day`). Ask: "What's your plan today?"
-
----
-
-## 4. Pull Todoist Tasks (Optional)
-
-> Skip entirely if Todoist not configured (IDs show `NOT_CONFIGURED`).
-
-- `todoist_task_get` filter `(today | overdue | no date)` — one call
-- Classify:
-  - **Today:** group by project
-  - **Overdue:** group by staleness (Critical >7d, Warning 3-7d, Recent 1-2d)
-  - **No date:** count by project
-- If overdue/undated exist → include Task Hygiene in brief
-
----
-
-## 5. SIDDHI Brief (all days except Sunday)
-
-- Read current week from `02 - AREAS/SIDDHI/Weekly Plans/`
-- Calculate: actual vs target hours, tasks done vs total
-- Flag if behind schedule
-
----
-
-## 6. Drop Zone Check
-
-- Count `.md` files in `00 - INBOX/` excluding `Daily Notes/`
-- 0 → "Drop Zone: Clear"
-- \>0 → "Drop Zone: {N} items — run `/triage`"
-- Do NOT read file contents
-
----
-
-## 7. Day-Specific Additions
-
-| Day | Action |
-|-----|--------|
-| **Mon** | Read most recent weekly review for carry-forwards. Ask: "Top 3 goals this week?" |
-| **Wed** | "On track for the week?" |
-| **Fri** | Remind `/close-my-day` for weekly summary |
-| **Sat** | SIDDHI plan details, session blocks |
-| **Sun** | SIDDHI weekly plan review + prompt for weekly intentions |
-
----
-
-## 8. Generate Brief
-
-```markdown
-> [!abstract] MORNING BRIEF — {Day}, {Date}
-> **Focus:** {day-specific focus}
-> Atlas: {atlas_count} · Drop Zone: {fragment_count}
-
-### SIDDHI
-- Week {N}: {X}/{Y} hrs | {Z}/{W} tasks | {status}
-
-### Task Hygiene {omit if none}
-- Critical (>7d): {task} ({project}, {N}d overdue)
-- Warning (3-7d): {N} tasks
-- No date: {N} tasks
-
-### Drop Zone
-{0: "Clear" | >0: "{N} items — run /triage"}
-
-### Todoist ({N} due, {N} overdue) {if configured}
-{list by project}
-
-### Active Quests
-1. {Frog — most important}
-2-4. {quests — time-consuming, high-impact}
-
-### Bounties {if any}
-5-6. {small jobs (time estimate)}
+## Phase 2: Overdue close-my-day check (Mon-Fri)
+Read `.claude/states/workflow-state.md`. If `last_close_my_day` < yesterday (Mon→Fri; on Mon compare vs Fri), surface:
+```
+> [!warning] ⏰ Missed close-my-day — last ran {date}. Completion sync + mini-triage are stale.
 ```
 
----
+## Phase 2.5: Monthly synthesis trigger (all days)
+Read `.claude/states/workflow-state.md` `last_knowledge_consolidation`.
+- If `—` (never run) OR `>30 days` ago: queue surfacing in Phase 7 brief as `### 📊 Monthly Synthesis Due` callout: `{N} days since last run · Run /consolidate today (deep block ideal).`
+- If `25–30 days` ago: silent prep.
+- If `<25 days` ago: silent.
 
-## 9. Fill Quests & Bounties
+## Phase 3: Daily Note (all days)
+- Path: `00 - INBOX/Daily Notes/{YYYY}/{MM-MMM}/{YYYY-MM-DD}.md`
+- If exists, skip to Phase 4
+- Else create from `x Extra/Templates/Tpl-Daily-Note.md`
+- **No checkboxes** in Mission Briefing / Schedule / Notes / Reflection
+- **Daily intention quote:** rotate — read prior day to avoid repeat
 
-1. If `.claude/states/tomorrow-draft.md` exists:
-   - Preserve its Quest/Bounty structure exactly
-   - Copy items with `<!-- tid: -->` markers
-   - Show "Last night you drafted {N} quests + {M} bounties — still good?"
-   - Merge any NEW Todoist tasks (due today, not in draft)
-2. If no tomorrow-draft:
-   - Classify tasks into **Quests** (up to 4, time-consuming, high-impact) and **Bounties** (up to 6, small jobs 15-30 min)
-   - Source from Todoist if configured, or ask user
-3. If Todoist configured: update due dates for all tids to today
-4. Delete `tomorrow-draft.md` AFTER daily note is fully written
-5. Ask user to confirm: "Want to adjust any quest or reorder?"
+## Phase 4: Read Sprint Board → Pick Today's Work
+1. `todoist_task_get` filter: project_id `{{SPRINT_BOARD_PROJECT_ID}}`, section `Planned`, label `day/{today-name}` OR due_date today
+2. Classify each task:
+   - **Quest:** `effort/` label ≥ 1h OR `type/quest` label OR high-impact (P1/P2)
+   - **Bounty:** `effort/` label ≤ 30m OR `type/bounty` label
+3. Cap Quests at **4**; Bounties no cap
+4. Each picked task already has a tid — copy into Daily Note checkbox
 
----
+## Phase 5: Populate Daily Note Quests + Bounties
+```markdown
+## Quests
+- [ ] **{Quest title}** <!-- tid:{shared with Sprint Board} -->
 
-## 10. Update State
+## Bounties
+- [ ] **{Bounty title}** <!-- tid:... -->
+```
+- Tids are **copied**, not created.
+- **Never** call `todoist_task_create` from this skill.
+- **Never** add agent/skill invocations or ritual items to Quests or Bounties — they belong in the MORNING BRIEF only (Phase 6 day-specific subsections).
 
+## Phase 6: Mission Brief + Day-Specific Additions
+**Goal brief (all days except Sun):** Read your active goal execution file. Find the latest active iteration. Surface current topic + task title + acceptance + approach. If most recent iteration is closed and no successor opened, surface next planned topic and prompt to start it.
+
+**Day-specific:**
+- **Mon:** Pull last 2 weekly closes from Sunday daily notes. Surface as `### 📜 Recent Weekly Closes` (3-5 bullets each). Flag any week with no formal close. Auto-Link + Librarian cascade recovery check → surface as `### ⏰ Cascade recovery` — **not as a Bounty**.
+- **Tue/Wed/Thu:** Midweek check + close-pressure.
+- **Fri:** Add `### 🗓️ Friday Close` subsection: `Auto-Link agent → Librarian agent` — **not as Bounties**.
+- **Sat:** Goal study focus.
+- **Sun:** Light brief; flag Sunday `/close-my-day` runs sprint planning + auto Task Sync agent.
+
+## Phase 7: Generate Brief
+```markdown
+> [!abstract] ⚡ MORNING BRIEF — {Day}, {Date}
+> **Mission:** {focus} · Atlas: {atlas_count} · Drop Zone: {fragment_count} · Yesterday: {tokens}/{$cost}
+
+### 🎯 Goal — Iteration {N} / Topic {T}
+- {If active: Current Task · Acceptance (1-line) · Approach (1-line)}
+- {If closed: "Topic {T} closed {date}. Next: {T+1} ({status}). Run start-topic."}
+
+### 📦 Drop Zone
+{if 0: "Clear ✓"}{if >0: "{N} items — run `/triage`"}
+
+### 📜 Recent Weekly Closes (Mon only)
+{summary or "⚠️ no formal weekly review (gap)"}
+
+### 📊 Monthly Synthesis Due (only if Phase 2.5 queued)
+{N} days since last run · Run /consolidate today (deep block ideal).
+
+### ⚔️ Quests ({N}/4)
+{list with effort tags}
+
+### Bounties
+{list}
+```
+
+## Phase 8: Update State
 - `.claude/states/workflow-state.md`: `last_start_my_day` → today
 
----
-
 ## Rules
-
-- Always read state files before generating brief
-- Keep output under 400 words
-- Todoist is optional — degrade gracefully without it
+- **PICK ONLY** — no Todoist task creation. Sprint Board is pre-populated by Sunday `/close-my-day`.
+- **Tids copied, never minted** — all tids originate from Task Sync agent.
+- **No checkbox marking** — completions flow Todoist → vault via `/close-my-day`.
+- Keep brief under 400 words.

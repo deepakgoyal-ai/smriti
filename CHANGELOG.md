@@ -1,5 +1,66 @@
 # Changelog
 
+## v2.0.0 — Architecture + Project Structure + Area Playbook (2026-06-01)
+
+> "Three structural revamps — skills + agents architecture, per-area Project structure, canonical Area Playbook."
+
+### Breaking changes
+
+- **Skill surface reshaped:** 13 v1.0 skills → **6 v2.0 skills**. Seven skills converted to agents; one dropped pending paired infra. Existing skill commands `/capture`, `/connect`, `/extract`, `/promote`, `/weekly-review`, `/task-sync`, `/siddhi-session` no longer resolve as user-facing skills — work moved to agents (or deferred).
+- **Vault layout migration:** Per-area Project folders (`01 - PROJECTS/{Area}/`) replace flat `01 - PROJECTS/`. Companion `Initiatives.md` files retired — every Initiative is now a Project file per [[Initiative Index Standard]].
+- **Project frontmatter locked:** 18-field schema (was 19 in late-v1; `category` field dropped). Sprint Board lanes now per-task in Todoist labels, not per-Initiative.
+- **Tag taxonomy:** closed set documented in [[Tag Taxonomy]]; no freeform tags. Old tags migrated per the Retired Tags pattern.
+
+### New — Skills + Agents architecture
+
+**6 user-facing skills** (in `.claude/skills/`):
+- `/start-my-day` — Morning brief, daily note, task planning
+- `/close-my-day` — Evening review, harvest, plan tomorrow
+- `/checkpoint` — Session-state persistence across terminal closes
+- `/braindump` — Raw thought → structured note + action items
+- `/triage` — Inbox routing to IPARAG folders (dispatches Inbox Triage agent)
+- `/consolidate` — Monthly knowledge synthesis
+
+**8 agents** (in `.claude/agents/`) dispatched by skills:
+- SARATHI · Galaxy Extractor · Knowledge Promoter · Auto-Link · Weekly Review · Inbox Triage · Task Sync · Librarian
+
+### New — Project Structure
+
+- **Project Template v3.1** — Epic / Task / Sub Task hierarchy · MetaBind Quick Edit · `complexity: simple|full` flag · canonical body shapes
+- **Per-area folders** — `01 - PROJECTS/{Your-Area}/{NNN}-{slug}.md` (e.g., `Example-Area`, `Work`, `Learning`)
+- **Example Project** — worked example at `01 - PROJECTS/Example-Area/001-example-project.md`
+
+### New — Area Playbook
+
+- Canonical sections: Mission · Principles · Operating Rhythm · Initiative Index (Dataview) · Library · Signal Log · Cross-cuts
+- **Example Playbook** at `02 - AREAS/Example-Area/Example-Area Playbook.md`
+- Optional `Active Practices` section pattern with capacity rule
+
+### New — Standards (8 canonical docs)
+
+Under `02 - AREAS/SADHANA/Standards/`:
+
+- Project Template (v3.1)
+- Initiative Index Standard
+- Frontmatter Standards (5-field minimum)
+- Tag Taxonomy (closed set)
+- Theme Guide (**opt-in**)
+- Skill Authoring Standard (size cap · pre-add gate · sub-agent patterns)
+- Permissions Standard (3-question pre-add gate · anti-patterns · known harness limits)
+- Model Routing Standard (Haiku / Sonnet / Opus by task class)
+
+### Infrastructure
+
+- **L1 Cache** template at `.claude/cache/L1-static.md` — pre-assembled static context (tags, frontmatter, IDs)
+- **Sync Rules v2.0** at `02 - AREAS/SADHANA/Todoist Sync Rules.md` — placeholder Sprint Board ID
+- **Setup walks v1.0→v2.0 migration** alongside fresh install (see `SETUP.md`)
+
+### Sanitization
+
+Per-release sanitization checklist run before tag. Zero personal references (employer / family / health metrics / personal IDs / absolute paths / real Todoist IDs).
+
+---
+
 ## v1.0.0 — SMRITI Foundation (2026-04-25)
 
 > "AI-powered second brain in 30 minutes"

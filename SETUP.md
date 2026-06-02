@@ -1,9 +1,49 @@
 # SMRITI Setup Guide (for Claude Code)
 
 > This file is read by Claude Code when the user pastes the setup prompt.
-> Follow these steps in order. Ask the user for input where marked. Be conversational.
+> Follow the path that fits the user's situation: **fresh install** (Step 1+) or **migration from v1.0** (Migration section first).
 
-## Step 1: Detect Environment
+---
+
+## Migrating from v1.0 (skip if fresh install)
+
+If the user already has a v1.0 SMRITI vault, walk this migration before any other step.
+
+### What changed in v2.0 (breaking)
+
+| v1.0 | v2.0 | Migration action |
+|---|---|---|
+| 13 skills | 6 skills + 8 agents | 7 skills converted to agents — see mapping below |
+| Companion `Initiatives.md` files | Single Project-file surface | Move Initiatives to `01 - PROJECTS/{area}/{NNN}-{slug}.md` per [[Project Template]] |
+| Flat `01 - PROJECTS/` | Per-area folders `01 - PROJECTS/{Area}/` | `mkdir 01 - PROJECTS/{Area}/` and move existing Project files |
+| Implicit Area structure | Canonical Area Playbook (Mission · Operating Rhythm · Initiative Index · Library · Signal Log · Cross-cuts) | Each Area gets a Playbook from [[Example-Area Playbook]] |
+| Few Standards docs | 8 canonical Standards | Pull updated Standards files into `02 - AREAS/SADHANA/Standards/` |
+
+### Skill → Agent mapping
+
+These v1.0 skills are retired or converted to agents in v2.0:
+
+| v1.0 skill | v2.0 fate |
+|---|---|
+| `/capture` | retired (merged into `/braindump`) |
+| `/connect` | converted → Auto-Link agent |
+| `/extract` | converted → Galaxy Extractor agent |
+| `/promote` | converted → Knowledge Promoter agent |
+| `/weekly-review` | converted → Weekly Review agent |
+| `/task-sync` | converted → Task Sync agent |
+| `/siddhi-session` | dropped (will return in a future iteration paired with goal-tracking infra) |
+
+**Migration approach:**
+1. Back up the existing vault (`tar czf ../smriti-v1-backup.tgz .`)
+2. Replace `.claude/skills/` and `.claude/agents/` from this repo
+3. Replace `02 - AREAS/SADHANA/Standards/` from this repo
+4. Use `02 - AREAS/Example-Area/Example-Area Playbook.md` as the canonical template for every existing Area's new Playbook
+5. Run `/triage` on `00 - INBOX/` to clean up; existing notes keep working
+6. Continue to Step 1 below to refresh MCP config + placeholders
+
+---
+
+## Fresh Install — Step 1: Detect Environment
 
 1. Run `pwd` to get the vault path
 2. Detect OS via `uname -s` (Darwin = macOS, Linux = Linux)
@@ -54,49 +94,46 @@ In `.claude/cache/L1-static.md`:
 - Replace `{{YYYY-MM-DD}}` with today's date
 - Replace `{{DAY_START}}` and `{{DAY_END}}` with user's times
 
-## Step 5: Todoist (Optional)
+(Sprint Board placeholders in L1 cache and `02 - AREAS/SADHANA/Todoist Sync Rules.md` are handled in Step 5.)
 
-Ask: "Do you use Todoist for task management? SMRITI can sync tasks bi-directionally. (y/n)"
+## Step 5: Todoist Sprint Board (Optional)
 
-If yes:
-- Ask for project IDs (Personal, SIDDHI, SMRITI)
-- Replace `{{TODOIST_PERSONAL_ID}}`, `{{TODOIST_SIDDHI_ID}}`, `{{TODOIST_SMRITI_ID}}` in L1 cache
-- Note: They'll also need the Todoist MCP server (`@greirson/mcp-todoist`)
+Ask: "Do you use Todoist for task management? SMRITI can sync tasks bi-directionally via the Task Sync agent. (y/n)"
+
+If yes, walk the user through setup:
+
+1. In Todoist, create a project named `Sprint Board` with **5 sections in this order**: `Inbox` · `Percolating` · `Backlog` · `Planned` · `Icebox`.
+2. Ask for the 6 IDs (find each in the Todoist URL when opened):
+   - Sprint Board project ID
+   - Inbox section ID
+   - Percolating section ID
+   - Backlog section ID
+   - Planned section ID
+   - Icebox section ID
+3. Substitute the 6 placeholders in **both** files:
+   - `.claude/cache/L1-static.md` (Section 5 — Todoist Sync Rules summary)
+   - `02 - AREAS/SADHANA/Todoist Sync Rules.md` (§1 Project scope + §15 Section IDs)
+
+   Placeholder names: `{{SPRINT_BOARD_PROJECT_ID}}` · `{{SPRINT_BOARD_INBOX_ID}}` · `{{SPRINT_BOARD_PERCOLATING_ID}}` · `{{SPRINT_BOARD_BACKLOG_ID}}` · `{{SPRINT_BOARD_PLANNED_ID}}` · `{{SPRINT_BOARD_ICEBOX_ID}}`
+4. Note: they'll also need the Todoist MCP server (`@greirson/mcp-todoist`).
 
 If no:
-- IDs stay as `NOT_CONFIGURED` — skills will skip Todoist operations
+- Placeholders stay as-is in L1 cache + Sync Rules — Task Sync agent will skip Todoist operations silently when invoked. The `Category::` field in Project Tasks still works as a vault-only sprint-tracking signal (Dataview-queryable).
 
-## Step 6: Create Areas
+## Step 6: Create Your First Area
 
-Create `02 - AREAS/SIDDHI/CLAUDE.md`:
-```markdown
-# SIDDHI — Long-Term Goal Pursuit
+The vault ships with `02 - AREAS/Example-Area/` as a worked example. To create your own Area:
 
-> SIDDHI (Sanskrit: achievement, mastery). Your structured path to a long-term goal.
+1. Decide the Area name (e.g., `Work`, `Learning`, `Brand`).
+2. Copy the Example-Area template:
+   ```bash
+   cp -r "02 - AREAS/Example-Area" "02 - AREAS/{Your-Area}"
+   ```
+3. Rename `Example-Area Playbook.md` → `{Your-Area} Playbook.md` and fill the placeholders inside.
+4. Update `CLAUDE.md` (in the Area folder) — describe what this area is for.
+5. Create the matching Projects folder: `mkdir "01 - PROJECTS/{Your-Area}"`.
 
-## What This Is
-
-Your goal tracking area. Weekly plans, session notes, progress tracking.
-
-## Current Status
-
-- **Phase:** 1
-- **Current week:** Week 1
-- **Plan:** See `Weekly Plans/` for detailed weekly breakdowns
-
-## Folder Structure
-
-`Weekly Plans/Week-*.md` · `Session Notes/W{NN}/` · `Progress Log.md`
-
-## Key Rules
-
-- Weekly plans use your time slots from L1 cache
-- Galaxy target: 2 notes/week minimum
-- One session note per day
-- `/siddhi-session start` and `/siddhi-session close` handle all tracking
-```
-
-The SADHANA file already exists in the repo at `02 - AREAS/SADHANA/SADHANA.md` with a full operating system template. No need to create it — just confirm to the user that they should customize it.
+The `02 - AREAS/SADHANA/` area already exists at `02 - AREAS/SADHANA/SADHANA.md` with a full operating system template. Confirm to the user that they should customize it but the template works as-is.
 
 ## Step 7: Create Today's Daily Note Directory
 
@@ -120,8 +157,9 @@ Show the user:
 > 3. Run `claude` in this directory
 > 4. Type `/start-my-day` to begin
 >
-> **Optional:**
-> - Edit `.claude/cache/L1-static.md` to customize tags and daily schedule
-> - Add more areas in `02 - AREAS/`
-> - Install Obsidian plugins: Dataview, Templater, Calendar
+> **Where to look next:**
+> - `02 - AREAS/SADHANA/Standards/` — 8 canonical Standards governing the vault
+> - `02 - AREAS/Example-Area/Example-Area Playbook.md` — copy this when you create your first real Area
+> - `01 - PROJECTS/Example-Area/001-example-project.md` — copy this when you create your first Project
+> - `.claude/cache/L1-static.md` — customize tags and daily schedule
 ```
