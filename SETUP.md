@@ -145,6 +145,8 @@ mkdir -p "00 - INBOX/Daily Notes/{YYYY}/{MMM}"
 
 The 5-row HUD (`smriti-statusline.sh`) surfaces live vault state — per-area project counts, today's Quests/Bounties, inbox size, model + context bar — inside Claude Code. This is a **user-global** setting (not vault-scoped), so it lives in `~/.claude/settings.json`, not the repo.
 
+> **`setup.sh` does this for you** — it `chmod +x`es the scripts, optionally sets your HUD location, wires `~/.claude/settings.json`, and primes the cache. The steps below are the **manual fallback** (or for enabling it later without re-running setup).
+
 1. Make the scripts executable (once):
    ```bash
    chmod +x "{VAULT}/.claude/scripts/"*.sh

@@ -259,11 +259,80 @@ else
   echo "  - Or configure manually — see Manual Setup in README."
 fi
 
+# --- Step 7.5: Scripts + native statusline (v2.1) ---
+echo ""
+echo "Configuring automation scripts..."
+
+# Make the shipped helper scripts executable (cadence + statusline).
+if [ -d ".claude/scripts" ]; then
+  chmod +x .claude/scripts/*.sh 2>/dev/null || true
+  echo "  - .claude/scripts/*.sh made executable"
+fi
+
+STATUSLINE_CONFIGURED="no"
+echo ""
+echo "The SMRITI statusline is an optional 5-row HUD inside Claude Code:"
+echo "  per-area project counts, today's Quests/Bounties, inbox, model + context bar."
+echo "  (The weekly Mon-Sun row needs Todoist; without it that row shows ·/· and"
+echo "   everything else still works.)"
+echo ""
+read -p "Enable the SMRITI statusline? (y/n): " CONFIGURE_STATUSLINE
+
+if [[ "$CONFIGURE_STATUSLINE" == "y" || "$CONFIGURE_STATUSLINE" == "Y" ]]; then
+  # Optional: personalise the L1 location label.
+  read -p "  Location label for the HUD (e.g., 'LONDON, UK' — blank to skip): " HUD_CITY
+  if [[ -n "$HUD_CITY" ]] && [ -f ".claude/scripts/smriti-statusline.sh" ]; then
+    if [[ "$OS" == "macOS" ]]; then
+      sed -i '' -e "s|🌍 YOUR CITY|🌍 $HUD_CITY|" ".claude/scripts/smriti-statusline.sh"
+    else
+      sed -i -e "s|🌍 YOUR CITY|🌍 $HUD_CITY|" ".claude/scripts/smriti-statusline.sh"
+    fi
+    echo "  - HUD location set to '$HUD_CITY'"
+  fi
+
+  # Wire the statusLine into user-global Claude Code settings (~/.claude/settings.json).
+  SETTINGS_PATH="$HOME/.claude/settings.json"
+  if command -v python3 &> /dev/null; then
+    python3 -c "
+import json, os
+sp = '$SETTINGS_PATH'
+vault = '''$VAULT_PATH'''
+os.makedirs(os.path.dirname(sp), exist_ok=True)
+settings = {}
+if os.path.exists(sp):
+    try:
+        with open(sp) as f: settings = json.load(f)
+    except Exception:
+        settings = {}
+settings['statusLine'] = {
+    'type': 'command',
+    'command': \"bash '\" + vault + \"/.claude/scripts/smriti-statusline.sh'\"
+}
+with open(sp, 'w') as f:
+    json.dump(settings, f, indent=2)
+" && { echo "  - statusLine wired into ~/.claude/settings.json"; STATUSLINE_CONFIGURED="yes"; } \
+     || echo "  - Could not auto-wire statusLine — see SETUP.md Step 7.5 to add it manually."
+  else
+    echo "  - python3 not found; add the statusLine block manually — see SETUP.md Step 7.5."
+  fi
+
+  # Prime the cache once so the HUD renders immediately.
+  if [ -f ".claude/scripts/statusline-cache.sh" ]; then
+    bash .claude/scripts/statusline-cache.sh 2>/dev/null || true
+    echo "  - statusline cache primed"
+  fi
+
+  if [[ "$SPRINT_BOARD_PROJECT_ID" == "NOT_CONFIGURED" ]]; then
+    echo "  - Note: Todoist not configured — the weekly Mon-Sun row will show ·/· until you enable it."
+  fi
+fi
+
 # --- Step 8: Summary ---
 echo ""
 echo "  - CLAUDE.md configured"
 echo "  - L1 cache configured"
 echo "  - Todoist Sync Rules configured"
+echo "  - Automation scripts executable$( [[ "$STATUSLINE_CONFIGURED" == "yes" ]] && echo "; statusline enabled" || echo "" )"
 echo "  - SADHANA operating system ready (customize in 02 - AREAS/SADHANA/)"
 echo "  - Example-Area scaffold left in place as a reference (safe to delete once you don't need it)"
 echo "  - Daily note directory ready"
