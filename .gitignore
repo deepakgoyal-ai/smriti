@@ -15,6 +15,10 @@
 .DS_Store
 Thumbs.db
 
+# Generated runtime caches (rebuilt by start/close-my-day)
+.claude/cache/statusline-state
+.claude/cache/todoist-week-state
+
 # Sensitive
 .env
 *.key

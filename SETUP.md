@@ -141,6 +141,32 @@ The `02 - AREAS/SADHANA/` area already exists at `02 - AREAS/SADHANA/SADHANA.md`
 mkdir -p "00 - INBOX/Daily Notes/{YYYY}/{MMM}"
 ```
 
+## Step 7.5: Enable the SMRITI statusline (optional, user-global)
+
+The 5-row HUD (`smriti-statusline.sh`) surfaces live vault state — per-area project counts, today's Quests/Bounties, inbox size, model + context bar — inside Claude Code. This is a **user-global** setting (not vault-scoped), so it lives in `~/.claude/settings.json`, not the repo.
+
+1. Make the scripts executable (once):
+   ```bash
+   chmod +x "{VAULT}/.claude/scripts/"*.sh
+   ```
+2. Add to `~/.claude/settings.json` (create the file if absent):
+   ```json
+   {
+     "statusLine": {
+       "type": "command",
+       "command": "bash '{VAULT}/.claude/scripts/smriti-statusline.sh'"
+     }
+   }
+   ```
+   Replace `{VAULT}` with your absolute vault path.
+3. (Optional) Set your city on L1: export `SMRITI_HUD_PLACE="🌍 YOUR CITY"` in your shell profile, or edit the `HUD_PLACE` default at the top of `smriti-statusline.sh`.
+4. The slow parts are precomputed into `.claude/cache/statusline-state` by `/start-my-day` and `/close-my-day` (both run `statusline-cache.sh`). Run it once now to populate:
+   ```bash
+   bash "{VAULT}/.claude/scripts/statusline-cache.sh"
+   ```
+
+**Todoist gating:** the today Quests/Bounties badges read the daily note (work without Todoist). The weekly Mo–Su calendar row is populated by `/start-my-day` · `/close-my-day` when Todoist is configured; without it, that row shows `·/·` and everything else renders normally.
+
 ## Step 8: Summary
 
 Show the user:
