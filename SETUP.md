@@ -167,7 +167,7 @@ The 5-row HUD (`smriti-statusline.sh`) surfaces live vault state — per-area pr
    bash "{VAULT}/.claude/scripts/statusline-cache.sh"
    ```
 
-**Todoist gating:** the today Quests/Bounties badges read the daily note (work without Todoist). The weekly Mo–Su calendar row is populated by `/start-my-day` · `/close-my-day` when Todoist is configured; without it, that row shows `·/·` and everything else renders normally.
+**No Todoist required:** the whole HUD is computed from your vault — per-area counts from `01 - PROJECTS/`, and today's Quests/Bounties plus the weekly Mon–Sun rollup straight from your daily notes. Todoist only affects whether `/start-my-day` auto-populates those daily-note Quests from a Sprint Board; the statusline reads whatever is in the notes either way. Days with no note yet show `·/·`.
 
 ## Step 8: Summary
 

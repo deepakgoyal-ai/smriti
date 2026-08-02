@@ -26,8 +26,8 @@ The statusline additionally needs a user-global `~/.claude/settings.json` `statu
 - **Vault root** = two levels up from `.claude/scripts/`. Override with the `SMRITI_VAULT` env var if you relocate the scripts.
 - **No hardcoded personal paths, area names, or Todoist IDs.** Areas are derived from your `01 - PROJECTS/` sub-folders at runtime.
 - `smriti-statusline.sh` location label: set `SMRITI_HUD_PLACE="🌍 YOUR CITY"` (env) or edit the `HUD_PLACE` default at the top.
-- **Todoist is optional.** Cadence + habit + today's Quests/Bounties work purely from vault files. The statusline's weekly Mo–Su calendar row is populated by `/start-my-day` · `/close-my-day` only when Todoist is configured; otherwise it shows `·/·` and everything else renders normally.
+- **Todoist is optional.** Cadence, habit, and the entire statusline (including today's Quests/Bounties and the weekly Mon–Sun rollup) are computed purely from vault files — daily notes + project frontmatter. Todoist only affects whether `/start-my-day` auto-fills the daily-note Quests from a Sprint Board.
 
 ## Generated files (git-ignored)
 
-`.claude/cache/statusline-state` and `.claude/cache/todoist-week-state` are runtime caches rebuilt on every `/start-my-day` and `/close-my-day` — not tracked in git.
+`.claude/cache/statusline-state` is a runtime cache rebuilt on every `/start-my-day` and `/close-my-day` — not tracked in git.

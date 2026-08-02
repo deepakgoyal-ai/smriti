@@ -272,9 +272,8 @@ fi
 STATUSLINE_CONFIGURED="no"
 echo ""
 echo "The SMRITI statusline is an optional 5-row HUD inside Claude Code:"
-echo "  per-area project counts, today's Quests/Bounties, inbox, model + context bar."
-echo "  (The weekly Mon-Sun row needs Todoist; without it that row shows ·/· and"
-echo "   everything else still works.)"
+echo "  per-area project counts, today's Quests/Bounties, inbox, weekly rollup,"
+echo "  model + context bar. It reads entirely from your vault — no Todoist needed."
 echo ""
 read -p "Enable the SMRITI statusline? (y/n): " CONFIGURE_STATUSLINE
 
@@ -322,9 +321,7 @@ with open(sp, 'w') as f:
     echo "  - statusline cache primed"
   fi
 
-  if [[ "$SPRINT_BOARD_PROJECT_ID" == "NOT_CONFIGURED" ]]; then
-    echo "  - Note: Todoist not configured — the weekly Mon-Sun row will show ·/· until you enable it."
-  fi
+  echo "  - HUD reads from your vault (daily notes + projects); no Todoist needed"
 fi
 
 # --- Step 8: Summary ---

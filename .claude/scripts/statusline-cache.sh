@@ -40,30 +40,34 @@ areas_block() {
 # ---- daily-note done/total for Quests+Bounties combined ---------------------
 note_path() {  # $1 = YYYY-MM-DD -> full daily-note path
   local d="$1" y mm
-  y=$(date -j -f '%Y-%m-%d' "$d" '+%Y' 2>/dev/null) || return
-  mm=$(date -j -f '%Y-%m-%d' "$d" '+%m-%b' 2>/dev/null) || return
+  y=$(date -j -f '%Y-%m-%d' "$d" '+%Y' 2>/dev/null || date -d "$d" '+%Y' 2>/dev/null) || return
+  mm=$(date -j -f '%Y-%m-%d' "$d" '+%m-%b' 2>/dev/null || date -d "$d" '+%m-%b' 2>/dev/null) || return
   printf '%s' "$VAULT/00 - INBOX/Daily Notes/$y/$mm/$d.md"
 }
 
-# ---- current week Mon..Sun ---------------------------------------------------
-# The Sprint-Board-sourced per-day done/scheduled sidecar is written by
-# start-my-day / close-my-day (they hold the Todoist connection). This local
-# script only READS it, and only when it is stamped for the CURRENT week.
-# Missing/stale (or Todoist not configured) → emit ·/· (0 0). This is the
-# graceful NOT_CONFIGURED degradation for the weekly line.
-SIDECAR="$VAULT/.claude/cache/todoist-week-state"
+day_counts() {  # $1 = note path -> "done total" across Quests + Bounties
+  [ -f "$1" ] || { printf '0 0'; return; }
+  awk '
+    /^## / { inb=0 }
+    /^##[^#]*[Qq]uests/  { inb=1; next }
+    /^##[^#]*[Bb]ounties/{ inb=1; next }
+    inb && /^[ \t]*([-*]|[0-9]+\.)[ \t]+\[[ xX]\][ \t]*[^ \t]/ { tot++; if ($0 ~ /^[ \t]*([-*]|[0-9]+\.)[ \t]+\[[xX]\]/) done++ }
+    END { printf "%d %d", done+0, tot+0 }
+  ' "$1" 2>/dev/null
+}
+
+# ---- current week Mon..Sun — computed from the DAILY NOTES (no Todoist) ------
+# Each weekday's done/total is counted straight from that day's daily-note
+# Quests + Bounties checkboxes. Fully local, works with or without Todoist.
+# Days whose note doesn't exist yet (future days, or an un-opened day) → 0 0.
 week_block() {
-  local dow monoff mon ws wd
+  local dow monoff mon wd d
   dow=$(date '+%u'); monoff=$((dow - 1))
-  mon=$(date -j -v-"${monoff}"d '+%Y-%m-%d')   # this week's Monday
-  if [ -f "$SIDECAR" ]; then
-    ws=$(sed -n 's/^WEEK_WEEKSTART="\{0,1\}\([0-9-]*\).*/\1/p' "$SIDECAR" | head -1)
-    if [ "$ws" = "$mon" ]; then
-      grep -E '^WEEK_[0-6]=' "$SIDECAR"
-      return
-    fi
-  fi
-  for wd in 0 1 2 3 4 5 6; do printf 'WEEK_%s="0 0"\n' "$wd"; done
+  mon=$(date -j -v-"${monoff}"d '+%Y-%m-%d' 2>/dev/null || date -d "-${monoff} days" '+%Y-%m-%d')
+  for wd in 0 1 2 3 4 5 6; do
+    d=$(date -j -v+"${wd}"d -f '%Y-%m-%d' "$mon" '+%Y-%m-%d' 2>/dev/null || date -d "$mon +${wd} days" '+%Y-%m-%d')
+    printf 'WEEK_%s="%s"\n' "$wd" "$(day_counts "$(note_path "$d")")"
+  done
 }
 
 # ---- today's Quests / Bounties totals (from the daily note — no network) ----

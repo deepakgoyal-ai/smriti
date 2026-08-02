@@ -10,7 +10,7 @@
 - **New frontmatter fields** — `auto_scaffold` (auto-open the next iteration on completion) and `nth_weekday` added to Project Template + Frontmatter Standards.
 - **Cadence wiring** — `/start-my-day` gains an inline cadence scan (`### ⏱️ Cadences Due` brief section); `/close-my-day` gains an evening cadence nudge + a Phase 6 roll/auto-scaffold step. Inline-gather only — no prep-script or cron dependency.
 - **Habit system** — `Habit Template` standard (file-per-habit schema + `phase_65` daily check-in spec) + a worked Example-Area habit. `/close-my-day` Phase 6.5 upgraded from stub to a full loop (number/event capture, ramp-up-clamped streak walk-back, miss flags). Daily-note template gains `steps` + `weight_kg` fields.
-- **Native statusline** — a 5-row live HUD (`smriti-statusline.sh` + `statusline-cache.sh`) surfacing per-area project counts (auto-derived from your `01 - PROJECTS/` folders), today's Quests/Bounties, inbox size, model + context bar. Configurable location; degrades gracefully when Todoist is unconfigured. Wire via `~/.claude/settings.json` — see `SETUP.md` Step 7.5.
+- **Native statusline** — a 5-row live HUD (`smriti-statusline.sh` + `statusline-cache.sh`) surfacing per-area project counts (auto-derived from your `01 - PROJECTS/` folders), today's Quests/Bounties, inbox size, weekly Mon–Sun rollup, model + context bar. Configurable location; the whole HUD — including the weekly row — is computed from your daily notes + project files, so it needs **no Todoist**. Wire via `~/.claude/settings.json` — see `SETUP.md` Step 7.5.
 
 ### Docs
 
