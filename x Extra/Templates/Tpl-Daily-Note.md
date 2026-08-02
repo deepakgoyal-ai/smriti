@@ -6,6 +6,8 @@ study_hours: 0
 deep_work_hrs: 0
 topics: ""
 hands_on: ""
+weight_kg:
+steps:
 energy:
 mood:
 ---

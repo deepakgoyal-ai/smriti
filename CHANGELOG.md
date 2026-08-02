@@ -1,5 +1,29 @@
 # Changelog
 
+## v2.1.0 — The Automation Release (2026-08-02)
+
+> "I taught my second brain to run itself." Minor, **additive, drop-in** — no vault migration, same 6 skills / 8 agents.
+
+### New — Automation layer
+
+- **Cadence engine** — `.claude/scripts/cadence-scan.sh` surfaces recurring Initiatives whose `planned <= today`; `cadence-roll.sh` advances `planned` by one `recurrence` interval on iteration completion (honors optional `nth_weekday: "N WD"` snap-to-weekday). Pure local bash, no network, no cron.
+- **New frontmatter fields** — `auto_scaffold` (auto-open the next iteration on completion) and `nth_weekday` added to Project Template + Frontmatter Standards.
+- **Cadence wiring** — `/start-my-day` gains an inline cadence scan (`### ⏱️ Cadences Due` brief section); `/close-my-day` gains an evening cadence nudge + a Phase 6 roll/auto-scaffold step. Inline-gather only — no prep-script or cron dependency.
+- **Habit system** — `Habit Template` standard (file-per-habit schema + `phase_65` daily check-in spec) + a worked Example-Area habit. `/close-my-day` Phase 6.5 upgraded from stub to a full loop (number/event capture, ramp-up-clamped streak walk-back, miss flags). Daily-note template gains `steps` + `weight_kg` fields.
+- **Native statusline** — a 5-row live HUD (`smriti-statusline.sh` + `statusline-cache.sh`) surfacing per-area project counts (auto-derived from your `01 - PROJECTS/` folders), today's Quests/Bounties, inbox size, weekly Mon–Sun rollup, model + context bar. Configurable location; the whole HUD — including the weekly row — is computed from your daily notes + project files, so it needs **no Todoist**. Wire via `~/.claude/settings.json` — see `SETUP.md` Step 7.5.
+
+### Docs
+
+- `.claude/scripts/README.md` — per-script reference, setup, path/config assumptions.
+- L1 static cache documents the static-tier vs live runtime-cache split.
+- `SETUP.md` Step 7.5 — user-global statusLine wiring.
+
+### Notes
+
+- **No crons / LaunchAgents.** All scripts are skill-invoked or standalone; nothing runs in the background.
+- **No new skills or agents.** Same surface as v2.0.
+- All scripts self-locate the vault (`../..`), carry no hardcoded paths / area names / Todoist IDs.
+
 ## v2.0.0 — Architecture + Project Structure + Area Playbook (2026-06-01)
 
 > "Three structural revamps — skills + agents architecture, per-area Project structure, canonical Area Playbook."

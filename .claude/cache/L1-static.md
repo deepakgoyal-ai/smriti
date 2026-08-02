@@ -19,6 +19,8 @@ trigger: Manual rebuild via "rebuild cache" or after major structural changes (n
 > Single-read context for all SMRITI skills + agents. Replaces reading 5-10 files per invocation.
 >
 > **How to use this template:** the structural sections (1-7) are the SMRITI v2.0 spec — keep them as-is. Customize the area-specific sections (8-9) to reflect your domains and rhythm. Re-read this file after every structural change to your vault.
+>
+> **Two-tier cache (as of v2.1):** this file (`L1-static.md`) is the *static* tier — hand-authored / rebuilt only on structural changes, safe to Read once per session. It is distinct from the *live* runtime cache `.claude/cache/statusline-state`, which `statusline-cache.sh` regenerates on every `/start-my-day` and `/close-my-day` (per-area counts, today's Quests/Bounties, weekly rollup). Static = durable context you Read; live = volatile HUD data, git-ignored, never Read by skills.
 
 ---
 
