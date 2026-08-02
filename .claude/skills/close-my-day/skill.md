@@ -70,7 +70,18 @@ For each item, classify:
 5. **Weekly intentions** — Top 3 for next week → save to Monday's note.
 
 ## Phase 6.5: Habit check-in (all days)
-If habit tracker frontmatter empty, prompt. Flag if target missed.
+Loop over `02 - AREAS/*/Habits/*.md` where `status: active` AND frontmatter carries a `phase_65:` block (schema: [[Habit Template]]). For each, parse the spec, then:
+
+- **CAPTURE today:**
+  - `type: number` + `source: frontmatter` → read today's daily-note frontmatter `[capture.key]`. If empty AND `prompt_if_missing: true`, prompt + write it. Emit `low_flag` only if the value is numeric AND `< low_threshold` AND `> 0`.
+  - `type: event` + `source: section` → scan today's daily-note `capture.section` for `capture.pattern`. If absent AND `prompt_if_missing: true`, prompt.
+- **STREAK:** clamp the window to `min(window_days, today − promoted)`; if clamped `< window_days`, skip the streak check (ramp-up). Else walk back `window_days` daily notes and count consecutive misses per `counts_as_miss`:
+  - `empty` = field absent only.
+  - `below-threshold` = empty OR non-numeric OR numeric `< low_threshold`.
+  - If misses ≥ `window_days`, emit `miss_rule.flag` (substitute `{miss_count}` / `{value}`).
+- Wrap each habit in try/except — on a parse failure emit `⚠️ habit-spec parse failure: {title}` and continue.
+
+Surface all flags in a single `> [!warning] **Habit follow-up flags**` callout (silent if none).
 
 ## Phase 7: Session log (all days)
 Count corrections this session. If corrections > 0 and no relevant feedback memory exists, save one. Write one-liner: `> **SARATHI:** {N} corrections · {outcome}`.
