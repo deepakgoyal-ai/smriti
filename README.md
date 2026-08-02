@@ -6,6 +6,15 @@ SMRITI turns Claude Code into a persistent AI companion that manages your notes,
 
 ---
 
+## What's New in v2.1 — The Automation Release
+
+> **Minor release — additive, drop-in.** No vault migration; same 6 skills + 8 agents. If you're on v2.0, just pull.
+
+- **Cadence engine** — recurring Initiatives surface when due and roll themselves forward on completion (`cadence-scan.sh` + `cadence-roll.sh`); new `auto_scaffold` + `nth_weekday` frontmatter fields. Wired into `/start-my-day` + `/close-my-day`, inline, no cron.
+- **Habit system** — file-per-habit with a `phase_65` daily check-in; `/close-my-day` captures your metrics, walks back the streak window, and flags misses. Ships with a worked example.
+- **Native statusline** — a 5-row live HUD in Claude Code (per-area project counts, today's Quests/Bounties, inbox, model + context bar). Areas auto-derived from your folders; degrades gracefully without Todoist. See `SETUP.md` Step 7.5.
+- **No crons, no new skills/agents** — the automation layer is all skill-invoked local bash.
+
 ## What's New in v2.0
 
 > **Major release — three structural revamps.** Users on v1.0 should read the migration walk in `SETUP.md` before upgrading; this is not a drop-in update.
