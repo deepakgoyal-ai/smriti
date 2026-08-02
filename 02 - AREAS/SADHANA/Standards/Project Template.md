@@ -55,6 +55,8 @@ todoist_sync: true              # default true; set false to suppress staging
 recurring: false                # true for cadence Initiatives (vault iteration counter)
 recurrence:                     # daily / weekly / monthly / quarterly / annual (when recurring: true)
 iteration:                      # current iteration number (when recurring: true)
+auto_scaffold:                  # true = close-my-day opens the next iteration automatically (no prompt) when the current one completes; false/unset = prompt first (when recurring: true)
+nth_weekday:                    # optional "N WD" (e.g. "4 Sat") — snap each roll to the Nth weekday of the target month instead of a drifting fixed date (when recurring: true)
 retired:                        # date — set when retiring a recurring Initiative permanently
 planned:                        # target start/ship date
 completed:                      # date — Todoist is SoT (synced from completed_at)

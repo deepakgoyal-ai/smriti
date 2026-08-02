@@ -68,6 +68,8 @@ todoist_sync: true
 recurring: false
 recurrence: ""           # daily | weekly | monthly | quarterly | annual (when recurring)
 iteration:               # number (when recurring)
+auto_scaffold:           # true | false — auto-open next iteration on completion (when recurring)
+nth_weekday:             # optional "N WD" e.g. "4 Sat" — snap rolls to Nth weekday of month (when recurring)
 retired:                 # date
 planned:                 # date
 completed:               # date
