@@ -35,6 +35,9 @@ Read `.claude/states/workflow-state.md` `last_knowledge_consolidation`.
 - If `25–30 days` ago: silent prep.
 - If `<25 days` ago: silent.
 
+## Phase 2.6: Cadence scan (all days)
+Run `.claude/scripts/cadence-scan.sh` inline (self-locating, no prep/cron dependency). It surfaces recurring Initiatives where `planned <= today`. If `count > 0`, cache the `overdue` list for the Phase 7 `### ⏱️ Cadences Due` section. Complementary to Phase 2.5 (monthly synthesis) — cadences are per-Initiative, synthesis is the knowledge pipeline; no double-surface. Silent if `count = 0`.
+
 ## Phase 3: Daily Note (all days)
 - Path: `00 - INBOX/Daily Notes/{YYYY}/{MM-MMM}/{YYYY-MM-DD}.md`
 - If exists, skip to Phase 4
@@ -89,6 +92,9 @@ Read `.claude/states/workflow-state.md` `last_knowledge_consolidation`.
 
 ### 📊 Monthly Synthesis Due (only if Phase 2.5 queued)
 {N} days since last run · Run /consolidate today (deep block ideal).
+
+### ⏱️ Cadences Due (only if Phase 2.6 found any)
+{for each overdue cadence: `⏱️ **{id}** — {title} · {recurrence} · {days_over}d overdue` · tail: if `auto_scaffold` → "opens on next close"; else → "open/run manually"}
 
 ### ⚔️ Quests ({N}/4)
 {list with effort tags}

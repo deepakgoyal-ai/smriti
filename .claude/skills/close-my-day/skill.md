@@ -17,6 +17,8 @@ Dispatch `Agent(subagent_type="Task Sync", mode="scan_and_propose")` — Phase 1
 
 Compute Quest score from today's Daily Note: `Quests: {done}/{total}` + `Bounties: {done}/{total}`.
 
+**Cadence check (all days):** Run `.claude/scripts/cadence-scan.sh --text` and surface any overdue recurring-Initiative cadences (`planned <= today`) as an evening nudge — the roll itself happens in Phase 6 step 4 when the iteration is complete. Complementary to the Phase 6 roll; do not double-count.
+
 ## Phase 2: Mini-triage (every day, ~5–10 min)
 Walk today's captures:
 - Today's daily note `## 📝 Notes` un-routed items
@@ -58,9 +60,13 @@ For each item, classify:
    - Carry-forward unfinished Quests/Bounties.
    - Show day-by-day sprint draft. Confirm with user.
    - **Dispatch Task Sync agent** → present proposed pushes + orphans + stale → on approval: apply + stamp tids.
-4. **Recurring Initiative trigger detection:**
-   - For each Project file with `recurring: true` AND `status: done`: compute next-recurrence date from `recurrence:` field.
-   - On trigger fire, prompt to open next iteration.
+4. **Recurring Initiative cadence roll + advance:**
+   - **Detect:** for each `recurring: true` Initiative whose **current iteration completed this session** (all its Tasks checked). *(Keyed off iteration completion, NOT `status: done` — a recurring Initiative is never `done` while active.)*
+   - **Roll:** run `.claude/scripts/cadence-roll.sh "<file>"` — rolls `planned` +1 `recurrence` interval (honors optional `nth_weekday` snap) so `cadence-scan` stops re-surfacing it — then bump the `iteration:` frontmatter counter.
+   - **Open iteration N+1:**
+     - **`auto_scaffold: true` → auto-open (no prompt):** append `### Iteration {N+1} — {period label}` by cloning the file's `### Iteration template` (or the most recent iteration's Task list). Period label from `recurrence` + rolled `planned` (weekly → `Week of {planned}` · monthly → `{Month YYYY}` · quarterly → `Q{n} YYYY`). Set each Task `**Planned::**` to the rolled `planned`; leave tids empty (Task Sync mints them).
+     - **else → prompt** `"{Initiative} iteration N+1 due — open it?"` → same append on approve.
+   - Sequence the auto-scaffold **before** the step-3 Task Sync apply so new-iteration Tasks land in the push set.
 5. **Weekly intentions** — Top 3 for next week → save to Monday's note.
 
 ## Phase 6.5: Habit check-in (all days)
